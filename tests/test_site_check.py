@@ -129,6 +129,73 @@ def test_unsourced_numbers_and_code_are_listed_and_years_are_not():
     assert f["unsourced_code"] == ["$ ctx run -- pytest / [ctx run:8956c843e556]"]
 
 
+def test_a_fact_whose_file_ships_with_the_site_is_held_to_it_and_counted(tmp_path):
+    """The first deck built with the story skill kept its numbers in a facts.json that it built into the site. Checked
+    against the project it is about, which has no such file, all 21 of its facts read "broken"; checked with no
+    sources folder, they read "all match" with no word that the file was the site's own."""
+    project, built = tmp_path / "project", tmp_path / "project" / "site"
+    built.mkdir(parents=True)
+    (built / "facts.json").write_text(json.dumps({"tokens": {"said": "302,628 tokens"}, "lines": 20001, "ratio": 570}))
+    (project / "README.md").write_text("Capture once,\nretrieve the line that matters.\n")
+    (tmp_path / "secret.json").write_text(json.dumps({"x": 1}))
+    # where a data-src leads: the sources folder first, then the site's own folder by the same path
+    assert sc.fact_file("README.md", project, built) == ((project / "README.md").resolve(), "sources", "")
+    assert sc.fact_file("facts.json#/lines", project, built) == ((built / "facts.json").resolve(), "site only", "")
+    assert sc.fact_file("site/facts.json#/lines", project, built)[1] == "site"     # the sources folder holds the site
+    assert sc.fact_file("facts.json#/lines", built, built)[1] == "site"            # no sources given: the site folder
+    assert sc.fact_file("facts.json#/lines", project)[2] == f'data-src="facts.json#/lines": there is no facts.json in {project}'
+    # in neither place: broken, as before, and the answer says both were looked in; never a file outside the two
+    assert sc.fact_file("results.json#/x", project, built) == (
+        None, "", f'data-src="results.json#/x": there is no results.json in {project}, nor in the site\'s folder')
+    assert sc.fact_file("../../secret.json#/x", built, built)[2].endswith('"../../secret.json#/x" points outside the sources folder')
+    (built / "link.json").symlink_to(tmp_path / "secret.json")                     # a link out of the site is not the site's
+    assert sc.fact_file("link.json#/x", project, built) == (
+        None, "", f'data-src="link.json#/x": there is no link.json in {project}, nor in the site\'s folder')
+    # the site's file is a source like any other: what the page shows must agree with it
+    assert sc.check_fact("facts.json#/lines", "20,001", project, built) is None
+    assert sc.check_fact("facts.json#/ratio", "571", project, built) == "the page shows '571' where facts.json#/ratio holds '570'"
+    raw = {"sourced": [{"src": "facts.json#/tokens/said", "text": "302,628 tokens", "sel": "span#tokens"},
+                       {"src": "facts.json#/lines", "text": "20,001", "sel": "span#lines"},
+                       {"src": "facts.json#/ratio", "text": "571", "sel": "span#wrong"},
+                       {"src": "README.md", "text": "Capture once, retrieve the line that matters.", "sel": "span#readme"},
+                       {"src": "results.json#/x", "text": "12", "sel": "span#gone"}], "code": [], "texts": []}
+    rep = sc.SiteReport("site", tmp_path)
+    rep.facts = sc.judge_facts(raw, project, built)
+    assert (rep.facts["checked"], rep.facts["shipped"], rep.facts["shipped_only"], rep.facts["shipped_files"]) == (
+        5, 3, 3, ["facts.json"])
+    assert rep.facts["mismatches"] == [
+        "Fact span#wrong: the page shows '571' where facts.json#/ratio holds '570'.",
+        f'Fact span#gone: data-src="results.json#/x": there is no results.json in {project}, nor in the site\'s folder.']
+    assert rep.facts_lines() == [
+        f"Facts: 5 elements name a source (data-src) against {project}; 2 do not match it (listed above). 3 of them are "
+        "held to a file that ships with the site (facts.json, which is not in that folder): what it holds is the "
+        "site's own, and was not checked against the project the site is about."]
+    # every fact held to the site's file, as the deck's 21 were
+    rep.facts = sc.judge_facts({**raw, "sourced": raw["sourced"][:2]}, project, built)
+    assert rep.facts_lines() == [
+        f"Facts: 2 elements name a source (data-src) against {project}; all match. All 2 are held to a file that ships "
+        "with the site (facts.json, which is not in that folder): what it holds is the site's own, and was not "
+        "checked against the project the site is about."]
+    # no sources folder given: the site's folder is the sources folder, and the measure says whose file that is
+    (built / "runs.json").write_text(json.dumps({"n": 7}))
+    rep.facts = sc.judge_facts({**raw, "sourced": [raw["sourced"][1], {"src": "runs.json#/n", "text": "7", "sel": "b"}]},
+                               built, built)
+    assert rep.facts_lines() == [
+        f"Facts: 2 elements name a source (data-src) against {built}; all match. All 2 are held to files that ship with "
+        "the site (facts.json and runs.json): what they hold is the site's own, and was not checked against the "
+        "project the site is about."]
+    rep.facts = sc.judge_facts({**raw, "sourced": [raw["sourced"][1]]}, built, built)
+    assert rep.facts_lines()[0].endswith("all match. It is held to a file that ships with the site (facts.json): what it "
+                                         "holds is the site's own, and was not checked against the project the site is "
+                                         "about.")
+    # facts held to the project's files alone, or a page served from a URL (no folder of its own): the line as it was
+    rep.facts = sc.judge_facts({**raw, "sourced": [raw["sourced"][3]]}, project, built)
+    assert rep.facts["shipped"] == 0 and rep.facts_lines() == [
+        f"Facts: 1 element names a source (data-src) against {project}; all match."]
+    rep.facts = sc.judge_facts({**raw, "sourced": [raw["sourced"][3]]}, project, None)
+    assert rep.facts_lines() == [f"Facts: 1 element names a source (data-src) against {project}; all match."]
+
+
 def test_canvas_content_ignores_a_helper_grid_and_sees_an_object():
     bg = np.full((400, 640, 3), 30)
     assert sc.canvas_content(jpeg(bg)) == 0.0
@@ -409,6 +476,41 @@ def test_facts_on_the_page_against_their_sources(tmp_path):
     assert [m.split(":")[0] for m in f["mismatches"]] == ["Fact span#bad-num", "Fact pre#bad-code", "Fact blockquote#bad-quote"]
     assert [n.split(" in ")[0] for n in f["unsourced_numbers"]] == ["4,321 tokens", "12 ms"]
     assert f["unsourced_code"] == ["$ invented --command / result 42"]
+    # no sources folder was given: the files these facts were held to are the site's own, and the measure says so
+    assert r.facts_lines()[0] == (
+        f"Facts: 7 elements name a source (data-src) against {tmp_path / 'sites' / 'facts'}; 3 do not match it (listed "
+        "above). All 7 are held to files that ship with the site (sources/data.json, sources/code.py and "
+        "sources/notes.md): what they hold is the site's own, and was not checked against the project the site is "
+        "about.")
+
+
+@pytest.mark.browser
+def test_a_facts_file_built_into_the_site_is_checked_where_the_project_has_none(tmp_path):
+    """A deck keeps its numbers in one facts.json that its page and its stage both read, and builds it into the site.
+    Checked against the project the deck is about, each such fact was "broken: there is no facts.json in ..."."""
+    project, built = tmp_path / "project", tmp_path / "project" / "site"
+    built.mkdir(parents=True)
+    (built / "facts.json").write_text(json.dumps({"tokens": {"said": "302,628 tokens"}, "lines": 20001, "ratio": 570}))
+    (project / "README.md").write_text("Capture once,\nretrieve the line that matters.\n")
+    (built / "index.html").write_text(
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Numbers</title></head><body>'
+        '<h1>One failing test</h1>'
+        '<p><span id="tokens" data-src="facts.json#/tokens/said">302,628 tokens</span> ride every turn after.</p>'
+        '<p>It dumps <span id="lines" data-src="facts.json#/lines">20,001</span> lines.</p>'
+        '<p><span id="wrong" data-src="facts.json#/ratio">571</span> times smaller.</p>'
+        '<blockquote id="readme" data-src="README.md">Capture once, retrieve the line that matters.</blockquote>'
+        '<p>Runs: <span id="gone" data-src="results.json#/runs">12</span>.</p></body></html>')
+    r = run(built, tmp_path, steps=2, sources=str(project))
+    f = r.facts
+    assert (f["checked"], f["shipped"], f["shipped_only"], f["shipped_files"]) == (5, 3, 3, ["facts.json"]), f
+    # a wrong number in the site's own file is still a mismatch, and a file in neither place is still broken
+    assert f["mismatches"] == [
+        "Fact span#wrong: the page shows '571' where facts.json#/ratio holds '570'.",
+        f'Fact span#gone: data-src="results.json#/runs": there is no results.json in {project}, nor in the site\'s folder.']
+    assert all(m in r.broken() for m in f["mismatches"]) and not [b for b in r.broken() if "facts.json in" in b]
+    assert (f"- Facts: 5 elements name a source (data-src) against {project}; 2 do not match it (listed above). 3 of "
+            "them are held to a file that ships with the site (facts.json, which is not in that folder): what it holds "
+            "is the site's own, and was not checked against the project the site is about.") in r.text()
 
 
 @pytest.mark.browser
@@ -2243,6 +2345,128 @@ def test_a_beat_that_only_adds_words_is_a_measure_on_a_slide_and_a_finding_under
     assert "Beats that change only the words" not in rep.text() and sc.film_flags(d.beats[2], "nothing") == ["no change"]
 
 
+def _shares(v: sc.Visit, shares: list[float], ground: float = 0.8) -> None:
+    """Give a hand-made visit's beats the share of their picture that shows something, and how light its ground is."""
+    for b, x in zip(v.beats, shares):
+        b.content, b.ground = x, ground
+
+
+_EMPTY_RULE = ("(what differs from the colour of its ground), and under 10% a frame reads as empty. Bring the camera closer "
+               "or build the subject larger, in a colour that stands out from the ground. Room for the words does not "
+               "need an empty frame.")
+
+
+def test_a_decks_frame_with_almost_nothing_in_it_is_named_per_size(tmp_path):
+    """The first deck built with the story skill passed with "nothing broken, 0 things" and a blind judge said it
+    "leaves vast empty floor space": its emptiest beats show 7 and 9 % at 1440 x 900 and 4 to 9 % at 390 x 844."""
+    rep = _film_report(tmp_path)
+    d, p = rep.visits["desktop"], rep.visits["phone"]
+    rep.film.update(form="deck", theme="paper")
+    _shares(d, [0.069, 0.094, 0.096, 0.3, 0.3])                    # 9.6 % is written 10%, and is not under a tenth
+    _shares(p, [0.042, 0.053, 0.056, 0.05, 0.092])                 # #sea-1: a sixth of what the desktop shows there
+    named = lambda: [(f["kind"], f["size"], [sc._beat_name(b) for b in f["beats"]]) for f in sc.film_findings(rep)]  # noqa: E731
+    assert named() == [("mostly_empty", "desktop", ["#dawn-1", "#tower-1"]),
+                       ("mostly_empty", "phone", ["#dawn-1", "#tower-1", "#tower-2", "#sea-2"]),
+                       ("tone", "phone", ["#sea-1"])]             # named once, for what says more: this size lost it
+    assert rep.broken() == [] and rep.noticed() == [
+        # the first says what counts, the bar and what to do; the second size its beats and numbers
+        f"Desktop: the picture is mostly empty at #dawn-1 and #tower-1: 7% and 9% of it shows something {_EMPTY_RULE} "
+        "Look at desktop_b00.jpg.",
+        "Phone: the picture is mostly empty at #dawn-1, #tower-1, #tower-2 and #sea-2: 4%, 5%, 6% and 9% of it shows "
+        "something. Look at phone_b00.jpg.",
+        "Phone: the picture is nearly one tone at #sea-1 (5% of it shows something, against 30% on the desktop): the "
+        "framing at this size has lost the subject. Frame it for this shape of picture (kit.fit takes a field of view "
+        "for portrait and one for landscape). Look at phone_b03.jpg."]
+    text = rep.text()
+    assert text.startswith("STORY CHECKED in 20 s: nothing broken, 3 things a viewer would notice.")
+    assert "per beat: dawn 7%; tower 9% 10%; sea 30% 30%." in text and "are not named" not in text
+    assert sc.film_flags(d.beats[0], bare=True) == ["mostly empty"] and sc.film_flags(d.beats[0]) == []
+    # under 1 % the picture shows nothing, which is broken and said once
+    d.beats[0].content = 0.004
+    assert named()[:2] == [("empty", "desktop", ["#dawn-1"]), ("mostly_empty", "desktop", ["#tower-1"])]
+    d.beats[0].content = 0.069
+    # more beats than a sentence names: the first six, how many more, and the range of their shares
+    for v in (d, p):
+        for k in range(3):
+            v.beats.append(sc.Beat("coda", k, 5 + k, frame=str(tmp_path / f"{v.name}_b{5 + k:02d}.jpg"), content=0.03 + k / 100,
+                                   ground=0.8, change=None if k == 0 else 0.2, lines=[f"Line {5 + k}."], info={},
+                                   html={"found": True, "silent": False, "shown": True, "boxes": 1, "outside": 0,
+                                         "scrolls": None}))
+    assert rep.noticed()[1] == ("Phone: the picture is mostly empty at #dawn-1, #tower-1, #tower-2, #sea-2, #coda-1, "
+                                "#coda-2 and 1 more: 3% to 9% of it shows something. Look at phone_b05.jpg.")
+    assert rep.noticed()[0].startswith("Desktop: the picture is mostly empty at #dawn-1, #tower-1, #coda-1, #coda-2 and "
+                                       "#coda-3: 7%, 9%, 3%, 4% and 5% of it shows something (what differs")
+    # a label fits its tile: what was found is read under it, and the beat's line gives way where the tile is narrow
+    for v in (d, p):
+        tiles = sc.film_tiles(v, "deck", "grade")
+        assert all(sc._sheet_font().getlength(label) <= sc._tile_px(v.name) - 4 for _, label, _ in tiles), tiles
+        assert [label.endswith("  mostly empty") for _, label, _ in tiles] == [flagged for _, _, flagged in tiles]
+    # (the sheet marks #sea-1 too: its tile is as empty, whichever sentence of the answer names it)
+    assert [label for _, label, _ in sc.film_tiles(p, "deck", "grade")[:5]] == [
+        "dawn 1  Line 0.  mostly empty", "tower 1  Line 1.  mostly empty", "tower 2  Line 2.  mostly empty",
+        "sea 1  Line 3.  mostly empty", "sea 2  Line 4.  mostly empty"]
+    assert [label for _, label, _ in sc.film_tiles(d, "deck", "grade")[2:4]] == ["tower 2  Line 2.", "sea 1  Line 3."]
+    long = "Addressable evidence for coding agents."
+    p.beats[0].lines, d.beats[0].lines, p.beats[1].lines = [long], [long], [long]
+    label = sc.film_tiles(p, "deck", "grade")[0][1]
+    assert re.fullmatch(r"dawn 1  Addr[a-z]{0,4}\.\.\.  mostly empty", label), label    # 200 px: a few letters of it
+    assert sc.film_tiles(d, "deck", "grade")[0][1] == f"dawn 1  {long}  mostly empty"   # 480 px: all of it
+    p.beats[1].scene = "handoffs"                                  # no room for four letters of the line: none of it
+    assert sc.film_tiles(p, "deck", "grade")[1][1] == "handoffs 1  mostly empty"
+
+
+def test_a_frame_that_shows_little_is_a_measure_in_a_film_in_a_print_and_on_a_dark_ground(tmp_path):
+    """The share counts what stands off the ground's colour, so it follows the print as much as the framing: the same
+    frames of the skill's own deck show 17 to 54 % in its paper theme and 3 to 45 % in ink. The bar holds where it was
+    set: a deck, in continuous tone, on a ground that is not dark."""
+    rep = _film_report(tmp_path)
+    d, p = rep.visits["desktop"], rep.visits["phone"]
+    _shares(d, [0.069, 0.094, 0.123, 0.3, 0.3])
+    _shares(p, [0.042, 0.053, 0.056, 0.3, 0.092])
+    kinds = lambda: [(f["kind"], f["size"], [sc._beat_name(b) for b in f["beats"]]) for f in sc.film_findings(rep)]  # noqa: E731
+    line = lambda: next((x for x in rep.text().splitlines() if x.startswith("- Frames that show under")), "")  # noqa: E731
+    # a story that says nothing of its form: a caption is a film's, a slide a deck's
+    assert kinds() == [] and line() == ""
+    for v in (d, p):
+        for b in v.beats[1:3]:
+            b.info = {"layout": "statement"}
+    assert kinds() == [("mostly_empty", "desktop", ["#tower-1"]), ("mostly_empty", "phone", ["#tower-1", "#tower-2"])]
+    # a film is never named, whatever its layouts, and nothing is said of it
+    rep.film.update(form="film")
+    assert kinds() == [] and rep.noticed() == [] and line() == ""
+    assert "per beat: dawn 7%; tower 9% 12%; sea 30% 30%." in rep.text()
+    # a deck: every scene's beats, a caption's too
+    rep.film.update(form="deck")
+    assert kinds() == [("mostly_empty", "desktop", ["#dawn-1", "#tower-1"]),
+                       ("mostly_empty", "phone", ["#dawn-1", "#tower-1", "#tower-2", "#sea-2"])]
+    # on a dark ground the share says how much is lit: a measure, and the answer says why nothing is named
+    _shares(d, [0.069, 0.094, 0.123, 0.3, 0.3], ground=0.05)
+    _shares(p, [0.042, 0.053, 0.056, 0.3, 0.092], ground=0.05)
+    assert kinds() == [] and rep.noticed() == []
+    assert line() == ("- Frames that show under 10% (desktop 2 beats, phone 4 beats) are not named on a dark ground: "
+                      "there the share says how much of the frame is lit, not how much of it is used. Look at them on "
+                      "the contact sheets.")
+    assert sc.film_tiles(d, "deck", "grade")[0][2] is False       # nothing in red under those tiles
+    d.beats[0].ground = 0.18                                       # middle grey and lighter is not dark
+    assert kinds() == [("mostly_empty", "desktop", ["#dawn-1"])] and "(desktop 1 beat, phone 4 beats)" in line()
+    # a print in flat inks, dots or characters makes its own share: a measure, whatever the ground
+    _shares(d, [0.069, 0.094, 0.123, 0.3, 0.3])
+    _shares(p, [0.042, 0.053, 0.056, 0.3, 0.092])
+    for treatment, said in (("poster", "'poster'"), ("halftone", "'halftone'"), ("glyph", "'glyph'"), (None, "not given")):
+        rep.film.update(treatment=treatment)
+        assert kinds() == [] and rep.noticed() == [], treatment
+        assert line() == (f"- Frames that show under 10% (desktop 2 beats, phone 4 beats) are not named in this print "
+                          f"(treatment {said}): a tenth is the bar for a picture in continuous tone ('grade'), and a "
+                          "print in flat inks, dots or characters makes its own share of the frame. Look at them on the "
+                          "contact sheets."), treatment
+    # how light the ground is: the commonest colour of the picture, as its share is measured
+    pale, dark = np.full((400, 640, 3), (222, 218, 206)), np.full((400, 640, 3), (11, 15, 23))
+    pale[100:180, 200:330] = (60, 70, 90)                          # a thing on the pale floor: 4 % of the frame
+    shows, ground = sc.picture_content(jpeg(pale))
+    assert 0.035 < shows < 0.05 and 0.68 < ground < 0.72 and shows == sc.canvas_content(jpeg(pale))
+    assert sc.picture_content(jpeg(dark))[1] < 0.01 < sc.DARK_GROUND < 0.68
+
+
 def test_a_beat_whose_words_are_in_the_page_and_are_not_shown_is_named(tmp_path):
     """A story's lines can be in info().lines and in the HTML and still not be on the screen at their beat: a rule
     that hides the caption, an entrance that never ran. The fit of the text says nothing of lines that are not drawn,
@@ -2568,6 +2792,12 @@ def test_a_line_is_compared_with_the_html_text_whitespace_and_markup_aside():
 #              beat of 'claim' pushes the scene's kicker out of the top;
 #   'pulse'    the headings never come to rest: a script sets their opacity and their place in every frame (two
 #              sawtooths of 1.1 s and 0.7 s, so that no two looks less than seven seconds apart see the same).
+# Four modes put the deck on a pale ground with dark words (the page as it stands is light on dark), where a frame
+# that shows little is judged. Each beat's block, four fifths of its size each way there, is 3 to 5 % of the frame:
+#   'bare'     nothing else: every frame is mostly empty;
+#   'filled'   a slab beside the block fills a fifth of the frame more;
+#   'film'     as 'bare', and info() says the story is a film;
+#   'print'    as 'bare', and the hook says the picture is printed as a poster.
 _HOOK_JS = _FILM_PAGE[_FILM_PAGE.index("const find = (id, b) => {"):_FILM_PAGE.index("</script>")]
 _DECK_PAGE = """<!doctype html>
 <html lang="en" data-story-theme="paper"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2583,6 +2813,8 @@ _DECK_PAGE = """<!doctype html>
 .deck-on #story section[data-layout=caption].on{top:auto;bottom:4%}
 .deck-on.scrim #story section.on{background:rgba(13,16,20,0.86);padding:12px 16px;margin:-12px -16px}
 .deck-on.tall #story section.on{top:auto;bottom:10%}.deck-on.tall [data-beat]{padding-bottom:40vh}
+.deck-on.pale body,.deck-on.pale p.lede{color:#11141a}
+.deck-on.pale h1{color:#11141a;transition:none}.deck-on.pale h2{text-shadow:none}
 .deck-on [data-beat]{display:none}.deck-on [data-beat].up{display:block}
 .deck-on [data-beat] > p{opacity:0;transform:translateY(0.4em);transition:opacity 20s,transform 20s}
 .deck-on [data-beat] > p + p{transition-delay:80ms}
@@ -2610,6 +2842,7 @@ p.lede{color:color-mix(in srgb,#f4f1e8 90%,#0d1014)}
 </article>
 <script type="module">
 const FAULT = 'none', MODE = 'none';
+const PALE = ['bare', 'filled', 'film', 'print'].includes(MODE);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas = document.getElementById('stage');
 const gl = canvas.getContext('webgl2');
@@ -2623,6 +2856,7 @@ let draw = () => {};
 if (gl) {
   document.documentElement.classList.add('deck-on');
   if (MODE === 'scrim' || MODE === 'tall') document.documentElement.classList.add(MODE);
+  if (PALE) document.documentElement.classList.add('pale');
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const prog = gl.createProgram();
   gl.attachShader(prog, sh(gl.VERTEX_SHADER, '#version 300 es\\nin vec2 q; void main(){ gl_Position = vec4(q, 0.0, 1.0); }'));
@@ -2638,13 +2872,17 @@ if (gl) {
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   };
   draw = (si, b, p, t) => {
-    gl.clearColor(0.05, 0.06, 0.08, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+    if (PALE) gl.clearColor(0.93, 0.94, 0.95, 1); else gl.clearColor(0.05, 0.06, 0.08, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
     const id = scenes[si].id;
     // the picture holds where the mode says a beat changes only the words
     if ((MODE === 'words' || MODE === 'nothing') && id === 'claim' && b === 1) { b = 0; p = 1; }
     if (MODE === 'caption' && id === 'foot' && b === 1) { b = 0; p = 1; }
+    // a slab over the upper left, clear of the words and of the beat's block: x 36 to 756 and y 45 to 428 at 1440 x 900
+    if (MODE === 'filled') block(-0.95, 0.05, 1.0, 0.85, 0.25, 0.3, 0.5);
     const k = 0.6 + 0.3 * Math.sin(t);
-    block(0.1 + 0.12 * b + 0.3 * (1 - p), 0.15 + 0.1 * si, 0.55 - 0.1 * b, 0.6 - 0.1 * si,
+    const z = PALE ? 0.8 : 1;  // on the pale ground a little smaller: 3 to 5 % of the frame, well under a tenth
+    block(0.1 + 0.12 * b + 0.3 * (1 - p), 0.15 + 0.1 * si, z * (0.55 - 0.1 * b), z * (0.6 - 0.1 * si),
           k * [0.9, 0.3, 0.4][si], k * [0.6, 0.8, 0.5][si], k * [0.3, 0.5, 0.9][si]);
     // at 1440 x 900: x 450 to 800 and y 470 to 680, under the right half of the scene's first line and of no other
     if ((MODE === 'low' || MODE === 'scrim') && id === 'claim') block(-0.375, -0.511, 0.486, 0.467, 0.93, 0.9, 0.85);
@@ -2667,7 +2905,8 @@ const show = (si, b) => {
 };
 const info = () => ({ scene: scenes[S.si].id, beat: S.b, beats: scenes[S.si].beats, title: scenes[S.si].title,
   lines: lines(S.si, S.b), playing: S.playing, cut: null, auto: false, place: 'under',
-  layout: sections[S.si].dataset.layout, form: 'deck', theme: document.documentElement.dataset.storyTheme,
+  layout: sections[S.si].dataset.layout, form: MODE === 'film' ? 'film' : 'deck',
+  theme: document.documentElement.dataset.storyTheme,
   notes: (el(S.si, S.b).querySelector('aside[data-notes]') || { textContent: '' }).textContent });
 if (MODE === 'pulse' && gl) {
   const pulse = (ms) => {
@@ -2679,7 +2918,8 @@ if (MODE === 'pulse' && gl) {
   };
   requestAnimationFrame(pulse);
 }
-""" + _HOOK_JS.replace("title: 'Lamp'", "title: 'Cloud'") + "</script></body></html>\n"
+""" + _HOOK_JS.replace("title: 'Lamp', treatment: 'grade'",
+                       "title: 'Cloud', treatment: MODE === 'print' ? 'poster' : 'grade'") + "</script></body></html>\n"
 
 
 def _deck(tmp_path: Path, mode: str = "none") -> Path:
@@ -2721,6 +2961,9 @@ def test_a_well_made_deck_is_read_slide_by_slide_and_nothing_is_named(tmp_path):
         assert [(b.scene, b.beat, b.info["layout"]) for b in v.beats] == [
             ("open", 0, "title"), ("claim", 0, "statement"), ("claim", 1, "statement"), ("foot", 0, "caption"),
             ("foot", 1, "caption")]
+        # each beat's block is 5 to 9 % of the frame, on a dark ground: there that is a measure, and nothing in red
+        assert all(0.04 < b.content < 0.1 and b.ground < 0.01 for b in v.beats), [(b.content, b.ground) for b in v.beats]
+        assert not any(flagged for _, _, flagged in sc.film_tiles(v, "deck", "grade"))
         assert all(b.change is None if b.first else b.change > 0.005 for b in v.beats), [b.change for b in v.beats]
         # each beat's lines were coming in (opacity and transform of one <p>): the check ended that and read them whole
         assert all(b.html["rest"]["ended"] >= 2 and b.html["rest"]["settled"] and b.html["shown"] for b in v.beats), [
@@ -2743,6 +2986,10 @@ def test_a_well_made_deck_is_read_slide_by_slide_and_nothing_is_named(tmp_path):
     assert d["#open-1"]["A short talk with one cloud in it."]["need"] == 4.5       # 22 px, not bold
     assert ("- Words over the picture, their contrast with what is drawn behind them (WCAG's ratio; 3 for type of 24 px "
             "and up or bold of 19 px and up, 4.5 for smaller type): desktop 8 lines, the nearest to its bar '") in text
+    # (the phone's first beat shows 9.2 %; were it written 10% it would not be counted: four or five)
+    assert re.search(r"\n- Frames that show under 10% \(desktop 5 beats, phone [45] beats\) are not named on a dark ground: "
+                     r"there the share says how much of the frame is lit, not how much of it is used\. Look at them on "
+                     r"the contact sheets\.\n", text), text
     for part in ("- Desktop 1440x900: 5 of 5 beats photographed", "- Phone 390x844: 5 of 5 beats photographed",
                  "- Motion while a beat plays (desktop, at each scene's last beat; ", "- The right arrow key goes from "
                  "#open-1 to #claim-1.", "- Opened at #claim-2, the story shows that beat.", "- With reduce motion set "
@@ -2849,3 +3096,60 @@ def test_text_that_never_rests_and_a_reading_out_of_time_cost_no_more_than_their
     assert (" The words were still changing when photographed at #open-1, #claim-1, #claim-2, #foot-1 and 1 more: those "
             "frames may show them on their way in (go(id, beat, { settle: true }) is to show a beat's lines whole at "
             "once).") in r.text()
+
+
+@pytest.mark.browser
+def test_a_deck_whose_frames_are_mostly_empty_is_told_so_at_each_size_and_a_filled_one_is_not(tmp_path):
+    """The check named words that were hard to read over the picture and had no word for a frame with next to nothing
+    in it: the first deck built with the story skill cleared the picture from under its words, passed with "0 things",
+    and a blind judge said it "leaves vast empty floor space"."""
+    r = _deck_check(tmp_path, "bare", sizes=("desktop", "phone"))
+    text = r.text()
+    assert r.broken() == [], text
+    shares = lambda v: sc._and([sc._share(b.content) for b in v.beats])  # noqa: E731
+    for name in ("desktop", "phone"):
+        v = r.visits[name]
+        # each beat's block alone on the pale ground: 3 to 5 % of the frame and its edges, the last beat's the smallest
+        assert all(0.025 < b.content < 0.07 and b.ground > 0.8 for b in v.beats), [(b.content, b.ground) for b in v.beats]
+        assert min(v.beats, key=lambda b: b.content).order == 4
+        tiles = sc.film_tiles(v, r.film["form"], r.film["treatment"])
+        assert all(flagged and label.endswith("  mostly empty") for _, label, flagged in tiles), tiles
+    # once per size: the beats, their shares and the frame to look at; what counts and what to do, the first time
+    assert r.noticed() == [
+        f"Desktop: the picture is mostly empty at #open-1, #claim-1, #claim-2, #foot-1 and #foot-2: "
+        f"{shares(r.visits['desktop'])} of it shows something {_EMPTY_RULE} Look at desktop_b04.jpg.",
+        f"Phone: the picture is mostly empty at #open-1, #claim-1, #claim-2, #foot-1 and #foot-2: "
+        f"{shares(r.visits['phone'])} of it shows something. Look at phone_b04.jpg."], text
+    assert ": nothing broken, 2 things a viewer would notice." in text.splitlines()[0] and "are not named" not in text
+    assert json.loads((tmp_path / "out-bare" / "report.json").read_text())["visits"]["phone"]["beats"][0]["ground"] > 0.8
+    # the same deck with a slab beside each beat's block: a fifth of the frame more, and nothing is said
+    r = _deck_check(tmp_path, "filled")
+    assert r.broken() == [] and r.noticed() == [], r.text()
+    d = r.visits["desktop"]
+    assert all(0.23 < b.content < 0.30 and b.ground > 0.8 for b in d.beats), [(b.content, b.ground) for b in d.beats]
+    assert "mostly empty" not in r.text() and "are not named" not in r.text()
+    assert not any(flagged for _, _, flagged in sc.film_tiles(d, r.film["form"], r.film["treatment"]))
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("mode", ["film", "print"])
+def test_the_same_frames_are_a_measure_in_a_film_and_in_a_print(tmp_path, mode):
+    """A film's picture is a shot, and a lamp in a dark frame is one; a print in flat inks, dots or characters makes
+    its own share of the frame (the skill's own deck shows 17 to 54 % in its paper theme and, the same frames, 1 to
+    54 % as a poster). There the share stays the measure it was. On a dark ground too: the deck page as it stands,
+    in ``test_a_well_made_deck_is_read_slide_by_slide_and_nothing_is_named``."""
+    r = _deck_check(tmp_path, mode)
+    text = r.text()
+    d = r.visits["desktop"]
+    assert r.broken() == [] and r.noticed() == [], text
+    assert all(0.025 < b.content < 0.07 and b.ground > 0.8 for b in d.beats), [(b.content, b.ground) for b in d.beats]
+    assert not any(flagged for _, _, flagged in sc.film_tiles(d, r.film["form"], r.film["treatment"]))
+    assert "- Desktop 1440x900: 5 of 5 beats photographed" in text and "per beat: open " in text
+    if mode == "film":       # nothing is said of a film's shares but the shares
+        assert r.film["form"] == "film" and "- Story: 'Cloud', a film in the theme 'paper', treatment 'grade', " in text
+        assert "are not named" not in text
+    else:                    # a deck: the answer says why its frames are not named
+        assert r.film["form"] == "deck" and r.film["treatment"] == "poster"
+        assert ("- Frames that show under 10% (desktop 5 beats) are not named in this print (treatment 'poster'): a "
+                "tenth is the bar for a picture in continuous tone ('grade'), and a print in flat inks, dots or "
+                "characters makes its own share of the frame. Look at them on the contact sheets.") in text

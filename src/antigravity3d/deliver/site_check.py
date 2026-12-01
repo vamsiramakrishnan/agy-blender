@@ -19,7 +19,8 @@ Given a folder that holds a built site (``index.html``) or a localhost URL it:
 5. reads what the scene costs from WebGL calls wrapped before the page's scripts run (``site_probe.js`` says how);
 6. loads the page once with "reduce motion" set and once with WebGL unavailable;
 7. checks every element that names its source with ``data-src`` against that source, and lists numbers and code shown
-   with no source;
+   with no source. A file the sources folder does not hold is taken from the site's own folder, and the answer says
+   how many facts were held to files that ship with the site (``fact_file``);
 8. at each step, where the page says where its subjects are (``window.__site.info().onScreen``, each with a projected
    ``box``), measures how much of each is cut by the frame's edge and how much lies under HTML a visitor cannot see
    through, and names the ones a visitor would notice. Run 2 (benchmarks/results/site_run2_plugin) is why: the check
@@ -51,8 +52,9 @@ A story (a page with no scroll that sets ``window.__story``, the story contract:
 alone and its window; the answer, headed STORY CHECKED, names a hook call that hangs or rejects, an empty picture, a
 beat without a line or with a line its HTML does not hold, a beat that changes nothing, a scene that stands still,
 a beat whose words are in the page and are not shown there (``words_unseen``), text that does not fit, words that
-are hard to read over the picture (``words_contrast``), the arrow key and the hash (``film_findings``), and writes
-one still per scene. A beat that only adds words to a slide is counted, not named (``same_picture``).
+are hard to read over the picture (``words_contrast``), a deck's frame that is mostly empty (``mostly_empty``), the
+arrow key and the hash (``film_findings``), and writes one still per scene. A beat that only adds words to a slide is
+counted, not named (``same_picture``).
 
 Everything is bounded: the whole check answers within ``ANSWER_S`` (the host ends a tool call at 180 s), with what it
 has when time runs out, and says which parts are missing.
@@ -359,7 +361,8 @@ FILM_LINE_CHARS = 140
 FILM_MOVES_S = 20.0
 #: how long a key press, or a page opened at a hash, is given to show its beat (polled; a cut may be running)
 FILM_KEY_S = 2.0
-#: a tile's label on the contact sheet: the scene, the beat and its first line cut to this many characters
+#: a tile's label on the contact sheet: the scene, the beat and its first line cut to this many characters (to fewer
+#: where what was found at the beat would not fit under the tile beside it, ``film_tiles``)
 FILM_LABEL_CHARS = {"desktop": 44, "phone": 18}
 #: why a read of where the story is came back empty when the page gave no answer in the time a read has
 #: (``SUBJECTS_WAIT_S``): a page busy drawing, not a story that does not say where it is (``_Visitor.film_hash``)
@@ -371,6 +374,41 @@ FILM_MEMBERS = ("ready", "mode", "title", "treatment", "scenes", "go", "play", "
 #: slide: its heading stays up and its beats add to what is shown, so a beat there may add words and leave the
 #: picture as it was (``same_picture``).
 CAPTION = "caption"
+#: A deck's frame is "mostly empty" when under this share of its picture shows something (``Beat.content``: what
+#: differs from the picture's commonest colour, its ground), the share taken as the answer writes it, in whole
+#: percent (``mostly_empty``). The first deck built with the story skill is why (round nine, deck_run1_plugin, in the
+#: paper theme). The check named words that were hard to read over the picture and had no word for a frame with
+#: next to nothing in it; the agent spent a quarter of an hour clearing the picture from under its words, the answer
+#: read "nothing broken, 0 things", and a blind judge said of the deck in all four verdicts that it "leaves vast
+#: empty floor space". Its 23 beats show 7 to 26 % at 1440 x 900 and 4 to 38 % at 390 x 844. Under a tenth on the
+#: desktop are the first two beats of its first two scenes (#flood-1 7 %, #flood-2 9 %, #trap-1 9 %, #trap-2 9 %: a
+#: pale slab and a shelf on a pale floor, the frames the judge's words fit best), and the next beat shows 11 %. On
+#: the phone they are ten (4 to 9 %: the scenes flood, trap, handoff and start, their subject a band across the upper
+#: third of an upright frame), and the next shows 12 %. The skill's own deck in the same theme shows 17 to 54 % and
+#: 18 to 48 %, and none of its beats is named.
+MOSTLY_EMPTY = 0.10
+#: Where that bar holds: a deck printed in continuous tone (the story contract's treatment 'grade') on a ground no
+#: darker than middle grey (``Beat.ground``; a relative luminance of 0.18 is L* 50). Anywhere else the share stays
+#: the measure it was, as in a film. It counts what differs from the ground's colour by 8 % of full scale, so it
+#: follows the print as much as the framing. The same two decks, frame for frame, in the starter's five themes (at
+#: 1440 x 900, then at 390 x 844; last, the ground's luminance at the beats that show least):
+#:
+#:   theme      the deck the judge called empty    the skill's own deck         ground
+#:   paper      7 to 26 %,  4 to 38 %              17 to 54 %, 18 to 48 %       0.70 to 0.92
+#:   ink        12 to 44 %, 22 to 37 %             3 to 45 %,  6 to 47 %        0.01 to 0.06
+#:   poster     15 to 45 %, 22 to 43 %             1 to 54 %,  2 to 48 %        0.35 to 0.45
+#:   halftone   19 to 49 %, 28 to 43 %             30 to 54 %, 20 to 57 %       0.45 to 0.79
+#:   glyph      6 to 20 %,  0.7 to 9 %             0.4 to 38 %, 0.3 to 41 %     0.02 to 0.04
+#:
+#: Only in paper does a tenth name the first deck and leave the second alone. The first deck's pale slab counts by its
+#: edges on its pale floor (#flood-1: 7 %) and whole on ink's dark ground (19 %), where the floor under the horizon
+#: of the skill's deck, a quarter of the frame, no longer counts (#cloud-1: 35 % in paper, 12 % in ink) and its wire
+#: cube alone is 3 %. Poster prints a sky as one flat ink (the same cube: 4 %), halftone's dots count everywhere,
+#: and glyph's strokes average away at an eighth of the size: on the phone no beat of the first deck reaches a
+#: tenth. In ink, poster and glyph a tenth would name 5, 4 and 5 of the skill's 13 beats on the desktop, and in ink
+#: and poster none of the deck the judge called empty.
+MOSTLY_EMPTY_PRINT = "grade"
+DARK_GROUND = 0.18
 #: Words over the picture (``words_contrast``): WCAG's contrast ratio between a line's colour and what is drawn behind
 #: it, which must reach WORDS_NEED_LARGE for large type (WORDS_LARGE_PX and up, or WORDS_BOLD_PX and up in bold: WCAG's
 #: 18 pt and 14 pt bold) and WORDS_NEED for the rest (the story contract, part 2).
@@ -521,6 +559,9 @@ class Beat:
     frame: str = ""         # the window
     canvas_frame: str = ""  # the picture alone
     content: float | None = None   # share of the picture showing something other than its commonest colour
+    # how light that commonest colour is, 0 black to 1 white (``picture_content``): the ground that a picture
+    # showing little stands on, which decides whether its share can be judged (``mostly_empty``); None: no picture
+    ground: float | None = None
     change: float | None = None    # share of the picture that differs from the beat before in its scene; None: none
     lines: list[str] = field(default_factory=list)  # info().lines
     foreign: list[str] = field(default_factory=list)  # of those, the lines the page's HTML does not hold
@@ -1045,7 +1086,8 @@ class SiteReport:
         where = f" against {f['sources']}" if f.get("sources") else ""
         if n:
             lines.append(f"Facts: {n} element{_s(n)} name{'' if n != 1 else 's'} a source (data-src){where}; "
-                         + (f"{bad} do{'es' if bad == 1 else ''} not match it (listed above)." if bad else "all match."))
+                         + (f"{bad} do{'es' if bad == 1 else ''} not match it (listed above)." if bad else "all match.")
+                         + self.shipped_note())
         else:
             lines.append("Facts: no element names its source (data-src=\"file#/json/pointer\", \"file#L10-L14\" or \"file\").")
         un_n, un_c = f.get("unsourced_numbers", []), f.get("unsourced_code", [])
@@ -1058,6 +1100,23 @@ class SiteReport:
             lines.append("Shown without a source: " + " and ".join(parts)
                          + ". Mark each with data-src, or take it out if no file holds it.")
         return lines
+
+    def shipped_note(self) -> str:
+        """What the facts measure adds where facts were held to a file that ships with the site (``fact_file``): how
+        many, to which files, whether the sources folder lacks them, and what that says of the facts; '' where none
+        was. A measure, not a fault: a deck keeps its numbers in one file for the page and the stage to read."""
+        f = self.facts
+        k, n = f.get("shipped", 0), f.get("checked", 0)
+        files = [x if len(x) <= 60 else x[:60] + "..." for x in f.get("shipped_files") or []]
+        if not k or not files:
+            return ""
+        one = len(files) == 1
+        who = "It is" if n == 1 else f"All {n} are" if k == n else f"{k} of them {'is' if k == 1 else 'are'}"
+        return (f" {who} held to {'a file that ships' if one else 'files that ship'} with the site ("
+                + (_and(files) if len(files) <= 3 else _names(files, 3))
+                + (f", which {'is' if one else 'are'} not in that folder" if f.get("shipped_only", 0) == k else "")
+                + f"): what {'it holds' if one else 'they hold'} is the site's own, and was not checked against the "
+                "project the site is about.")
 
     # ------------------------------------------------------------------ the answer
 
@@ -1173,13 +1232,16 @@ class SiteReport:
     def film_lines(self) -> tuple[list[str], list[str]]:
         """(broken, a viewer would notice) for a story: the page's own faults as a site's (errors, failed requests,
         facts), then each finding of ``film_findings`` in its words, in the order found. The rule for words over the
-        picture and what to do about them are said once, at the first such finding."""
+        picture and what to do about them are said once, at the first such finding, and so is what to do about a
+        frame that is mostly empty (the second size's finding gives its beats and numbers)."""
         broken = self._broken()
         noticed: list[str] = []
-        said = False
+        once = {"more_words": "words"}  # the kinds that share one rule and remedy
+        said: set[str] = set()
         for f in film_findings(self):
-            line = self._film_sentence(f, again=said and f["kind"] in ("words", "more_words"))
-            said = said or f["kind"] in ("words", "more_words")
+            rule = once.get(f["kind"], f["kind"])
+            line = self._film_sentence(f, again=rule in said)
+            said.add(rule)
             (broken if f["broken"] else noticed).append(line)
         if weight := self.weight_line():
             noticed.append(weight)
@@ -1190,7 +1252,8 @@ class SiteReport:
 
     def _film_sentence(self, f: dict, again: bool = False) -> str:
         """One finding of ``film_findings`` as the answer says it: who, what, where, the number, and what to do.
-        ``again``: the rule and the remedy for words over the picture were said by an earlier finding."""
+        ``again``: an earlier finding of this kind said the rule and the remedy (words over the picture, a frame that
+        is mostly empty), so this one gives its beats and numbers alone."""
         k, size = f["kind"], f.get("size", "").capitalize()
         rel = lambda p: _rel(p, self.out_dir)  # noqa: E731
         if k == "missing":
@@ -1310,6 +1373,18 @@ class SiteReport:
             return (f"Beat {_beat_name(b)}: a line of {len(f['line'])} characters ({_q(f['line'], 60)}): over "
                     f"{FILM_LINE_CHARS} a line is a paragraph, which the viewer reads instead of looking at the picture. "
                     "Shorten it or split it over two beats.")
+        if k == "mostly_empty":
+            beats = f["beats"]
+            shares = [_share(b.content) for b in beats]
+            low = min(beats, key=lambda b: (b.content, b.order))
+            # every beat's share where each beat is named, their range where the list is cut short
+            said = _and(shares) if len(beats) <= 6 else f"{_share(low.content)} to {_share(max(b.content for b in beats))}"
+            head = f"{size}: the picture is mostly empty at {_beat_names(beats)}: {said} of it shows something"
+            if again:
+                return head + f". Look at {rel(low.frame)}."
+            return (head + f" (what differs from the colour of its ground), and under {MOSTLY_EMPTY:.0%} a frame "
+                    "reads as empty. Bring the camera closer or build the subject larger, in a colour that stands out "
+                    f"from the ground. Room for the words does not need an empty frame. Look at {rel(low.frame)}.")
         if k == "tone":
             return (f"{size}: the picture is nearly one tone at {_beat_names(f['beats'])} ("
                     + ", ".join(_share(b.content) for b in f["beats"]) + " of it shows something, against "
@@ -1327,6 +1402,28 @@ class SiteReport:
             return (f"The hash does not open its beat: opened at {f['want']}, the story {showed} once ready. Read "
                     "location.hash once the story is ready, and on hashchange, and go to that beat.")
         raise ValueError(k)
+
+    def unjudged_line(self) -> str:
+        """Why a deck's frames that show under a tenth of the picture are not named, where they are not
+        (``mostly_empty``): the print, or the dark ground. '' where every such frame is named, and for a film, whose
+        shares were never judged."""
+        f = self.film
+        per = []
+        for name in ("desktop", "phone"):
+            v = self.visits.get(name)
+            left = mostly_empty(v, f.get("form"), f.get("treatment"))[1] if v and v.film else []
+            if left:
+                per.append(f"{name} {len(left)} beat{_s(left)}")
+        if not per:
+            return ""
+        t = f.get("treatment")
+        why = ("on a dark ground: there the share says how much of the frame is lit, not how much of it is used"
+               if t == MOSTLY_EMPTY_PRINT else
+               f"in this print (treatment {_q(t, 40) if t else 'not given'}): a tenth is the bar for a picture in "
+               f"continuous tone ('{MOSTLY_EMPTY_PRINT}'), and a print in flat inks, dots or characters makes its own "
+               "share of the frame")
+        return (f"Frames that show under {MOSTLY_EMPTY:.0%} ({', '.join(per)}) are not named {why}. Look at them on "
+                "the contact sheets.")
 
     def words_only_line(self) -> str:
         """The measure of the beats that add words to a slide and leave its picture as it was (``same_picture``): a
@@ -1491,7 +1588,7 @@ class SiteReport:
                          + (f" The words were still changing when photographed at {_beat_names(moving, 4)}: those "
                             "frames may show them on their way in (go(id, beat, { settle: true }) is to show a beat's "
                             "lines whole at once)." if moving else ""))
-        for line in (self.words_only_line(), self.words_line()):
+        for line in (self.unjudged_line(), self.words_only_line(), self.words_line()):
             if line:
                 lines.append(f"- {line}")
         d = self.visits.get("desktop")
@@ -1997,6 +2094,23 @@ def same_picture(v: Visit) -> list[tuple[Beat, Beat, str]]:
     return out
 
 
+def mostly_empty(v: Visit, form: str | None, treatment: str | None) -> tuple[list[Beat], list[Beat]]:
+    """A deck's beats whose picture shows something in under a tenth of the frame (``MOSTLY_EMPTY``): (the ones the
+    answer names, the ones it leaves a measure).
+
+    A deck's: the story says it is one (``info().form``), or says nothing of its form and lays the beat's scene out
+    as a slide. Never a film's: its picture is a shot, and a lamp in a dark frame is one. Under a tenth as the answer
+    writes the share: 9.6 % is written 10% and is not under it; under ``EMPTY_CONTENT`` the picture shows nothing,
+    which is a fault of its own. Named where the bar holds (``MOSTLY_EMPTY_PRINT``, ``DARK_GROUND``): the picture is
+    printed in continuous tone and its ground is no darker than middle grey."""
+    thin = [b for b in v.beats if (form == "deck" or (form != "film" and _layout(b) != CAPTION))
+            and b.content is not None and b.content >= EMPTY_CONTENT
+            and float(f"{b.content:.0%}"[:-1]) < MOSTLY_EMPTY * 100]
+    named = [b for b in thin if treatment == MOSTLY_EMPTY_PRINT and b.ground is not None and b.ground >= DARK_GROUND]
+    told = {id(b) for b in named}
+    return named, [b for b in thin if id(b) not in told]
+
+
 def words_unseen(b: Beat) -> bool:
     """The beat has words and shows none of them: it is not marked silent, ``info().lines`` gives lines, its element
     is in the HTML, and none of that element's lines is drawn where a viewer can read it (site_probe.js,
@@ -2249,15 +2363,25 @@ def film_findings(rep: SiteReport) -> list[dict]:
         for line in b.lines:
             if len(line) > FILM_LINE_CHARS:
                 out.append({"kind": "long", "broken": False, "beat": b, "line": line})
+    # per size, the beats that show a quarter of what the other size shows: this size's framing has lost the subject
+    lost: dict[str, tuple[str, list[tuple[Beat, float]]]] = {}
     if len(sized) == 2:
         (na, va), (nb, vb) = sized
         for (n1, v1), (n2, v2) in (((na, va), (nb, vb)), ((nb, vb), (na, va))):
             there = {(b.scene, b.beat): b for b in v2.beats if b.content is not None}
-            low = [(b, there[(b.scene, b.beat)].content) for b in v1.beats if b.content is not None
-                   and (b.scene, b.beat) in there and EMPTY_CONTENT <= b.content < NEARLY_EMPTY * there[(b.scene, b.beat)].content]
-            if low:
-                out.append({"kind": "tone", "broken": False, "size": n1, "other": n2, "beats": [b for b, _ in low],
-                            "other_content": [x for _, x in low]})
+            lost[n1] = (n2, [(b, there[(b.scene, b.beat)].content) for b in v1.beats if b.content is not None
+                             and (b.scene, b.beat) in there
+                             and EMPTY_CONTENT <= b.content < NEARLY_EMPTY * there[(b.scene, b.beat)].content])
+    for name, v in sized:
+        # a beat the other size shows well is named below for that, which says more: once per beat and size
+        told = {id(b) for b, _ in lost.get(name, ("", []))[1]}
+        bare = [b for b in mostly_empty(v, f.get("form"), f.get("treatment"))[0] if id(b) not in told]
+        if bare:
+            out.append({"kind": "mostly_empty", "broken": False, "size": name, "beats": bare})
+    for n1, (n2, low) in lost.items():
+        if low:
+            out.append({"kind": "tone", "broken": False, "size": n1, "other": n2, "beats": [b for b, _ in low],
+                        "other_content": [x for _, x in low]})
     for k in ("key", "hash"):
         r = (d.film or {}).get(k) if d else None
         # a page opened at a hash that gave no story to ask says nothing of the hash (``film_hash``; a measure says so)
@@ -2480,13 +2604,22 @@ def canvas_content(jpeg: bytes) -> float:
     """Share of a canvas-only frame that shows something other than its background: pixels of the 1/8-size image that
     differ from the frame's most common colour (quantised to 16 levels per channel) by more than 8 % of full scale in
     any channel. Averaging to 1/8 size first lets a 1 px helper grid fade into the background; an object stays."""
+    return picture_content(jpeg)[0]
+
+
+def picture_content(jpeg: bytes) -> tuple[float, float]:
+    """(``canvas_content`` of a picture, how light its commonest colour is: the relative luminance, 0 black to 1
+    white, WCAG's weights). Where little of a picture shows anything, that colour is the ground the rest stands on,
+    and nine tenths of the frame are within 8 % of it."""
     from PIL import Image
 
     im = Image.open(io.BytesIO(jpeg)).convert("RGB")
     im = im.reduce(8) if min(im.size) >= 128 else im
     a = np.asarray(im, dtype=np.int16)
-    far = (np.abs(a.reshape(-1, 3) - _background(a)) > 0.08 * 255).any(axis=1)
-    return float(far.mean())
+    ground = _background(a)
+    far = (np.abs(a.reshape(-1, 3) - ground) > 0.08 * 255).any(axis=1)
+    c = ground / 255.0
+    return float(far.mean()), float(np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4) @ _LUMA)
 
 
 def _background(a: np.ndarray) -> np.ndarray:
@@ -2570,11 +2703,12 @@ def sheet_flags(s: Step, held: set[int], small: set[int]) -> list[str]:
                             ("text mid-move", _text_in_move(s) and any(c or h for c, h in faults))) if on]
 
 
-def film_flags(b: Beat, same: str = "") -> list[str]:
+def film_flags(b: Beat, same: str = "", bare: bool = False) -> list[str]:
     """The few words a story's contact sheet writes under a beat's tile, one per thing found there. ``same``: what the
-    beat is where its picture is the one before it (``same_picture``); a slide that only gains words is no finding."""
+    beat is where its picture is the one before it (``same_picture``); a slide that only gains words is no finding.
+    ``bare``: the beat is a deck's and its frame is mostly empty (``mostly_empty``)."""
     h = b.html or {}
-    return [f for f, on in (("empty", b.content is not None and b.content < EMPTY_CONTENT),
+    return [f for f, on in (("empty", b.content is not None and b.content < EMPTY_CONTENT), ("mostly empty", bare),
                             ("same", same == "caption"), ("no change", same == "nothing"),
                             ("no line", b.info is not None and not b.lines and not h.get("silent")),
                             ("not in HTML", bool(b.foreign)), ("words not shown", words_unseen(b)),
@@ -2582,27 +2716,63 @@ def film_flags(b: Beat, same: str = "") -> list[str]:
                             ("hard to read", any(w["ratio"] < w["need"] for w in b.words or []))) if on]
 
 
-def film_sheet(v: Visit, out: Path) -> bool:
-    """A story's contact sheet: one tile per beat photographed, labelled with the scene, the beat (from 1) and its first
-    line cut short (``FILM_LABEL_CHARS``), the findings in red. False: no beat was photographed."""
+def _tile_px(name: str) -> int:
+    """How wide a contact sheet's tile is, per size."""
+    return 480 if name == "desktop" else 200
+
+
+def film_tiles(v: Visit, form: str | None = None, treatment: str | None = None) -> list[tuple[str, str, bool]]:
+    """A story's contact sheet tile by tile, (frame, label, flagged) per beat photographed. The label: the scene, the
+    beat (from 1), its first line cut short (``FILM_LABEL_CHARS``) and what was found there (``film_flags``).
+    ``form`` and ``treatment``: the story's, which decide whether a frame that shows little is named
+    (``mostly_empty``).
+
+    A label is fitted to its tile. What was found at a beat must be readable under it, so where the tile is narrow
+    (the phone's, 200 px, holds about 28 characters) the beat's line gives way, and under four letters of it say
+    nothing. A label wider than its tile runs into its neighbour's, and both are lost: 'flood 1  Addressable
+    eviden...  mostly empty' is 278 px wide."""
     n = FILM_LABEL_CHARS.get(v.name, 20)
     same = {(b.scene, b.beat): what for b, _, what in same_picture(v)}
-    frames = []
+    bare = {id(b) for b in mostly_empty(v, form, treatment)[0]}
+    font, room = _sheet_font(), _tile_px(v.name) - 4
+    tiles = []
     for b in v.beats:
         if not b.frame:
             continue
         first = " ".join((b.lines or [""])[0].split())
-        flags = film_flags(b, same.get((b.scene, b.beat), ""))
-        label = f"{b.scene} {b.beat + 1}  " + (first[:n] + ("..." if len(first) > n else "") if first else "(no line)")
-        frames.append((b.frame, label + (f"  {', '.join(flags)}" if flags else ""), bool(flags)))
-    if frames:
-        contact_sheet(frames, out, 480 if v.name == "desktop" else 200, 3 if v.name == "desktop" else min(len(frames), 5))
-    return bool(frames)
+        flags = film_flags(b, same.get((b.scene, b.beat), ""), id(b) in bare)
+        head, found = f"{b.scene} {b.beat + 1}", ", ".join(flags)
+        line = lambda k: first[:k] + ("..." if len(first) > k else "") if first else "(no line)"  # noqa: E731
+        k = n
+        while k and font.getlength("  ".join(x for x in (head, line(k), found) if x)) > room:
+            k -= 1
+        parts = [head] + ([line(k)] if k >= 4 or not found else []) + ([found] if found else [])
+        tiles.append((b.frame, "  ".join(parts), bool(flags)))
+    return tiles
+
+
+def film_sheet(v: Visit, out: Path, form: str | None = None, treatment: str | None = None) -> bool:
+    """A story's contact sheet: one tile per beat photographed (``film_tiles``), the findings in red. False: no beat
+    was photographed."""
+    tiles = film_tiles(v, form, treatment)
+    if tiles:
+        contact_sheet(tiles, out, _tile_px(v.name), 3 if v.name == "desktop" else min(len(tiles), 5))
+    return bool(tiles)
+
+
+def _sheet_font():
+    """The font a contact sheet's labels are set in."""
+    from PIL import ImageFont
+
+    try:
+        return ImageFont.load_default(size=14)
+    except TypeError:  # Pillow before 10.1 has one bitmap size
+        return ImageFont.load_default()
 
 
 def contact_sheet(frames: list[tuple[str, str, bool]], out: Path, thumb_w: int, cols: int) -> None:
     """One labelled sheet: (path, label, flagged) per frame; flagged labels are drawn in red."""
-    from PIL import Image, ImageDraw, ImageFont
+    from PIL import Image, ImageDraw
 
     ims = [Image.open(p).convert("RGB") for p, _, _ in frames]
     if not ims:
@@ -2613,10 +2783,7 @@ def contact_sheet(frames: list[tuple[str, str, bool]], out: Path, thumb_w: int, 
     rows = math.ceil(len(ims) / cols)
     sheet = Image.new("RGB", (cols * (thumb_w + pad) + pad, rows * (th + band + pad) + pad), (40, 40, 40))
     draw = ImageDraw.Draw(sheet)
-    try:
-        font = ImageFont.load_default(size=14)
-    except TypeError:  # Pillow before 10.1 has one bitmap size
-        font = ImageFont.load_default()
+    font = _sheet_font()
     for i, (im, (_, label, flagged)) in enumerate(zip(ims, frames)):
         x, y = pad + (i % cols) * (thumb_w + pad), pad + (i // cols) * (th + band + pad)
         sheet.paste(im.resize((thumb_w, th), Image.LANCZOS), (x, y))
@@ -2696,18 +2863,50 @@ def _passage_mismatch(shown: str, want: str, where: str) -> str:
     return f"the page shows {_q(shown, 60)} where {where} holds {_q(want, 60)}"
 
 
-def check_fact(src: str, shown: str, sources: Path | None) -> str | None:
-    """None when the element agrees with its source, else why not (one sentence)."""
+def fact_file(src: str, sources: Path | None, site: Path | None = None) -> tuple[Path | None, str, str]:
+    """The file a ``data-src`` names: (the file, where it was found, '') or (None, '', why there is none).
+
+    The path is relative to ``sources``. A file that is not there is looked for in the site's own folder (``site``),
+    by the same path. Where: 'sources' (in the sources folder, outside the site), 'site' (in the sources folder, which
+    is the site's folder or holds it) or 'site only' (not in the sources folder: the site's own copy). The last two
+    are files that ship with the site: what they hold is the site's word about its project, not the project's, and
+    the facts measure says how many facts were held to them.
+
+    The first deck built with the story skill (round nine, deck_run1_plugin) is why. It kept its numbers in a
+    facts.json that the page and the stage both read, as the skill's starter does, and built it into the site. The
+    run's harness checked the deck against the project it is about, which has no such file, and the answer listed
+    all 21 facts as broken on a deck whose numbers were right. The agent's own checks, given no sources folder, had
+    held the same facts to the same file and said "all match", without a word that the file was the site's own."""
     if sources is None:
-        return f"data-src=\"{src}\" cannot be checked: no sources folder was given"
-    path, _, frag = src.partition("#")
+        return None, "", f"data-src=\"{src}\" cannot be checked: no sources folder was given"
+    path = src.partition("#")[0]
     if re.match(r"^[a-z][a-z0-9+.-]*:", path, re.I) or path.startswith("/") or not path:
-        return f"data-src=\"{src}\" names no file inside the sources folder (give a path relative to it)"
-    f = (sources / unquote(path)).resolve()
-    if not f.is_relative_to(sources.resolve()):
-        return f"data-src=\"{src}\" points outside the sources folder"
-    if not f.is_file():
-        return f"data-src=\"{src}\": there is no {path} in {sources}"
+        return None, "", f"data-src=\"{src}\" names no file inside the sources folder (give a path relative to it)"
+    root = sources.resolve()
+    f = (root / unquote(path)).resolve()
+    if not f.is_relative_to(root):
+        return None, "", f"data-src=\"{src}\" points outside the sources folder"
+    own = site.resolve() if site is not None else None
+    if f.is_file():
+        return f, "site" if own is not None and f.is_relative_to(own) else "sources", ""
+    if own is not None and own != root:
+        g = (own / unquote(path)).resolve()
+        if g.is_file() and g.is_relative_to(own):
+            return g, "site only", ""
+        return None, "", f"data-src=\"{src}\": there is no {path} in {sources}, nor in the site's folder"
+    return None, "", f"data-src=\"{src}\": there is no {path} in {sources}"
+
+
+def check_fact(src: str, shown: str, sources: Path | None, site: Path | None = None) -> str | None:
+    """None when the element agrees with its source, else why not (one sentence). ``site``: the site's folder, where
+    a file the sources folder does not hold is looked for (``fact_file``)."""
+    f, _, why = fact_file(src, sources, site)
+    return why if f is None else _fact_differs(src, shown, f)
+
+
+def _fact_differs(src: str, shown: str, f: Path) -> str | None:
+    """None when what an element shows agrees with the file its ``data-src`` names (``f``), else why not."""
+    path, _, frag = src.partition("#")
     try:
         body = f.read_text(encoding="utf-8")
     except (UnicodeDecodeError, OSError) as e:
@@ -2768,18 +2967,29 @@ def _years(text: str) -> bool:
     return bool(re.fullmatch(r"(19|20)\d\d", text.strip()))
 
 
-def judge_facts(raw: dict | None, sources: Path | None) -> dict:
-    """Mismatches of the sourced elements and the unsourced numbers and code, from what the page extraction returned."""
+def judge_facts(raw: dict | None, sources: Path | None, site: Path | None = None) -> dict:
+    """Mismatches of the sourced elements and the unsourced numbers and code, from what the page extraction returned.
+    ``site``: the site's folder. 'shipped' counts the facts held to a file that ships with the site (``fact_file``),
+    'shipped_only' those of them whose file the sources folder does not hold, 'shipped_files' the files, as the
+    page names them."""
     if not raw:
         return {}
     mismatches = []
     seen: set[tuple[str, str]] = set()
+    shipped, shipped_only, shipped_files = 0, 0, []
     for el in raw.get("sourced", []):
         key = (el["src"], el["text"])
         if key in seen:
             continue
         seen.add(key)
-        why = check_fact(el["src"], el["text"], sources)
+        f, where, why = fact_file(el["src"], sources, site)
+        if f is not None:
+            why = _fact_differs(el["src"], el["text"], f)
+            if where != "sources":
+                shipped, shipped_only = shipped + 1, shipped_only + (where == "site only")
+                name = el["src"].partition("#")[0]
+                if name not in shipped_files:
+                    shipped_files.append(name)
         if why:
             mismatches.append(f"Fact {el['sel']}: {why}.")
     numbers: list[str] = []
@@ -2792,7 +3002,8 @@ def judge_facts(raw: dict | None, sources: Path | None) -> dict:
     numbers = list(dict.fromkeys(numbers))
     code = [_norm(c) for c in raw.get("code", [])]
     return {"checked": len(seen), "mismatches": mismatches, "unsourced_numbers": numbers, "unsourced_code": code,
-            "sources": str(sources) if sources else ""}
+            "sources": str(sources) if sources else "", "shipped": shipped, "shipped_only": shipped_only,
+            "shipped_files": shipped_files}
 
 
 _FACTS_JS = r"""() => {
@@ -3549,7 +3760,8 @@ class _Visitor:
                 fc = self.out / f"{self.v.name}_b{b.order:02d}_canvas.jpg"
                 fc.write_bytes(pic)
                 b.canvas_frame = str(fc)
-                b.content = round(canvas_content(pic), 4)
+                shows, ground = picture_content(pic)
+                b.content, b.ground = round(shows, 4), round(ground, 3)
                 pictures[(scene, k)] = pic
                 if (prev := pictures.get((scene, k - 1))) is not None:
                     c = picture_change(prev, pic)
@@ -3982,7 +4194,8 @@ async def acheck_site(target: str, *, sources: str | Path | None = None, steps: 
                       other_hosts: str = "block", budget_s: float = ANSWER_S, exe: str | None = None) -> SiteReport:
     """Check a built site; see the module docstring.
 
-    ``sources``: the folder ``data-src`` paths resolve against (default: the site folder). ``sizes``: of ``SIZES``.
+    ``sources``: the folder ``data-src`` paths resolve against (default: the site folder; a file it does not hold is
+    looked for in the site folder, ``fact_file``). ``sizes``: of ``SIZES``.
     ``variants``: the extra visits, 'reduced' (reduce motion set) and 'nowebgl'. ``other_hosts``: 'block' (default:
     requests to other hosts are recorded and not made, so the check sees the page as a visitor does when they are
     unreachable, and no answer depends on this machine's network) or 'try'."""
@@ -4159,7 +4372,7 @@ async def acheck_site(target: str, *, sources: str | Path | None = None, steps: 
         if v and v.film is not None and not rep.film:
             rep.film = {**v.film["hook"], "size": name, "form": v.film.get("form"), "theme": v.film.get("theme")}
         if v and v.film is not None:
-            if film_sheet(v, out / f"sheet_{name}.jpg"):
+            if film_sheet(v, out / f"sheet_{name}.jpg", rep.film.get("form"), rep.film.get("treatment")):
                 rep.sheets[name] = str(out / f"sheet_{name}.jpg")
         elif v and v.steps:
             frames = []
@@ -4172,7 +4385,7 @@ async def acheck_site(target: str, *, sources: str | Path | None = None, steps: 
             contact_sheet(frames, sheet, 480 if name == "desktop" else 200, 3 if name == "desktop" else min(len(frames), 5))
             rep.sheets[name] = str(sheet)
     d = rep.visits.get("desktop")
-    rep.facts.update(judge_facts(d.facts_raw if d else None, src_dir))
+    rep.facts.update(judge_facts(d.facts_raw if d else None, src_dir, folder))
     rep.seconds = time.monotonic() - t_start
     (out / "report.json").write_text(json.dumps(rep.to_dict(), indent=1, default=str))
     return rep
