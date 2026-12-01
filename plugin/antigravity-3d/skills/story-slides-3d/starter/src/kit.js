@@ -402,8 +402,15 @@ function typed(face, weight, sample, draw) {
     if (now.key === drawn) return;
     drawn = now.key;
     paint(now);
-    if (!document.fonts?.check || document.fonts.check(font, sample)) return;
-    const arrival = document.fonts.load(font, sample).then(() => { if (drawn === now.key) paint(now); }, () => {}).finally(() => awaited.delete(arrival));
+    if (!document.fonts?.load) return;
+    // The faces this type needs are asked for, and it is drawn again when one of them was not here as it was drawn.
+    // (document.fonts.check does not say whether one was: on a machine that has a font of the same family name
+    // installed it answers true for a face of the page's that is still on its way, while the canvas has drawn in
+    // the stack's next face.)
+    const here = new Set([...document.fonts].filter((f) => f.status === 'loaded'));
+    const arrival = document.fonts.load(font, sample)
+      .then((faces) => { if (drawn === now.key && faces.some((f) => !here.has(f))) paint(now); }, () => {})
+      .finally(() => awaited.delete(arrival));
     awaited.add(arrival);
   };
   follow(apply);
