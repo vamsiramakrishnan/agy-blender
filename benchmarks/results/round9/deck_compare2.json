@@ -1,0 +1,278 @@
+{
+ "kind": "story",
+ "criteria": [
+  "makes_its_case",
+  "shows_not_lists",
+  "every_beat_a_picture",
+  "one_look",
+  "words"
+ ],
+ "size": "desktop",
+ "repeats_per_order": 3,
+ "sites": {
+  "plugin2": "101dae2f5ffe1635",
+  "stock": "f11b5175d8868c73"
+ },
+ "calls": [
+  {
+   "first": "stock",
+   "second": "plugin2",
+   "rep": 2,
+   "frames": [
+    "f11b5175d8868c73",
+    "101dae2f5ffe1635"
+   ],
+   "verdict": {
+    "criteria": {
+     "makes_its_case": {
+      "winner": "1",
+      "reason": "Piece 1 builds a clearer problem-to-solution arc from failing test bloat in frames 2-3 through evidence indexing and cross-harness handoffs to the closing command on a failing test in frames 26-27."
+     },
+     "shows_not_lists": {
+      "winner": "1",
+      "reason": "Piece 1 uses physical metaphors that enact its claims\u2014like tumbling cache dominoes in frame 17 and tangled chat wires resolving into ledger tracks in frames 19-21\u2014whereas Piece 2 relies more on labeled blocks and 3D bar charts as in frames 5-6 and 16-17."
+     },
+     "every_beat_a_picture": {
+      "winner": "2",
+      "reason": "Piece 2 keeps HTML text cleanly separated from 3D subjects across frames 1-18, while Piece 1 repeatedly overlaps headlines directly onto 3D objects and code text in frames 10-12 and 20, hurting legibility."
+     },
+     "one_look": {
+      "winner": "2",
+      "reason": "Piece 2 maintains one continuous conveyor-belt stage, lighting, and palette from frame 1 to frame 18, whereas Piece 1 toggles abruptly between warm cream grids (frames 1-3, 10-15) and pitch-black backgrounds (frames 4-9, 16-24)."
+     },
+     "words": {
+      "winner": "1",
+      "reason": "Piece 1 writes punchy, memorable headlines in one voice (like 'Line numbers rot.' in frame 10 and 'Hand off evidence, not chat.' in frame 21), whereas Piece 2 accumulates stacked explanatory sentences on screen in frames 4, 11, and 17."
+     }
+    },
+    "overall": {
+     "winner": "1",
+     "reason": "Piece 1 better fulfills the request for a non-boring, metaphorical talk over a fluid 3D stage that makes Straitjacket's mechanics and value vivid and memorable for developers."
+    }
+   }
+  },
+  {
+   "first": "stock",
+   "second": "plugin2",
+   "rep": 0,
+   "frames": [
+    "f11b5175d8868c73",
+    "101dae2f5ffe1635"
+   ],
+   "verdict": {
+    "criteria": {
+     "makes_its_case": {
+      "winner": "1",
+      "reason": "Piece 1 builds a complete logical progression from the failing-test problem (frames 2-3) to all sidecar tools reunited and a concrete command to run it (frames 25-27)."
+     },
+     "shows_not_lists": {
+      "winner": "1",
+      "reason": "Piece 1 builds clear spatial metaphors that act out the claims, like dominoes toppling on cache invalidation (frame 17) and tangled chat wires rerouting to a central ledger (frames 19-21), whereas Piece 2 often stacks cumulative text paragraphs next to static blocks (frames 4, 11)."
+     },
+     "every_beat_a_picture": {
+      "winner": "2",
+      "reason": "Piece 2 keeps HTML copy cleanly separated in open whitespace beside the 3D track across all 18 frames, while Piece 1 suffers from HTML text colliding directly with 3D geometry and labels in frames 10, 11, 19, and 20."
+     },
+     "one_look": {
+      "winner": "2",
+      "reason": "Piece 2 maintains a single continuous assembly-line track, consistent light palette, and unified palette from frame 1 to 18, whereas Piece 1 abruptly flips between bright grid rooms and pitch-black voids (frames 3 to 4, 9 to 10)."
+     },
+     "words": {
+      "winner": "1",
+      "reason": "Piece 1 uses punchy, single-beat headlines that advance the story (e.g., frames 6, 17, 21), while Piece 2 accumulates multi-paragraph text blocks and raw file paths on screen (frames 4, 6, 17)."
+     }
+    },
+    "overall": {
+     "winner": "1",
+     "reason": "Piece 1 fulfills the request for a non-boring, metaphorical 3D talk much more memorably and persuasively, despite occasional text-over-object collisions and background shifts."
+    }
+   }
+  },
+  {
+   "first": "plugin2",
+   "second": "stock",
+   "rep": 2,
+   "frames": [
+    "101dae2f5ffe1635",
+    "f11b5175d8868c73"
+   ],
+   "verdict": {
+    "criteria": {
+     "makes_its_case": {
+      "winner": "1",
+      "reason": "Piece 1 introduces its core promise in frame 1 and logically steps through capture, indexing, anchoring, handoffs, and benchmarks before returning to the opening thesis in frame 18, though Piece 2 also covers the system thoroughly across frames 1 to 27."
+     },
+     "shows_not_lists": {
+      "winner": "2",
+      "reason": "Piece 2 builds rich spatial metaphors like the domino shockwave in frame 17 and tangled versus hub-connected harnesses in frames 19 to 20, whereas Piece 1 relies more on literal floating text bars and 3D bar charts as in frames 5 and 16."
+     },
+     "every_beat_a_picture": {
+      "winner": "1",
+      "reason": "Piece 1 keeps text cleanly separated from the 3D workbench across all 18 frames, while Piece 2 lets HTML headlines collide directly with 3D labels and code blocks in frames 10, 11, 12, 19, and 27."
+     },
+     "one_look": {
+      "winner": "1",
+      "reason": "Piece 1 maintains one continuous light-grey conveyor stage with a unified blue, red, and slate palette from frame 1 to 18, whereas Piece 2 abruptly alternates between warm cream grids in frames 1 to 3 and pitch-black voids in frames 4 to 9."
+     },
+     "words": {
+      "winner": "1",
+      "reason": "Piece 1 uses crisp, concrete sentences that advance the argument cleanly from frame 2 to 15, while Piece 2 undermines its punchy headlines with repetitive keyword lists underneath in frames 20, 22, and 23."
+     }
+    },
+    "overall": {
+     "winner": "1",
+     "reason": "Piece 1 delivers a clearer, better-composed, and visually cohesive talk on a single continuous 3D stage without typography collisions or jarring background shifts."
+    }
+   }
+  },
+  {
+   "first": "stock",
+   "second": "plugin2",
+   "rep": 1,
+   "frames": [
+    "f11b5175d8868c73",
+    "101dae2f5ffe1635"
+   ],
+   "verdict": {
+    "criteria": {
+     "makes_its_case": {
+      "winner": "1",
+      "reason": "Piece 1 builds a complete logical progression from the compounding cost of a failing test (frames 2-3) through containment, navigation, caching, and handoffs, closing by returning to the failing test command (frames 26-27)."
+     },
+     "shows_not_lists": {
+      "winner": "1",
+      "reason": "Piece 1 uses rich spatial metaphors that enact the claims\u2014like toppling cache dominoes (frame 17) and tangled vs. hubbed harness wires (frames 19-21)\u2014whereas Piece 2 relies more heavily on bar charts and floating text blocks (frames 5-6, 16-17)."
+     },
+     "every_beat_a_picture": {
+      "winner": "2",
+      "reason": "Piece 2 keeps text cleanly separated from the 3D subjects across all 18 frames, whereas Piece 1 suffers from text colliding directly with 3D code blocks and labels in frames 10-12 and 19-20."
+     },
+     "one_look": {
+      "winner": "2",
+      "reason": "Piece 2 maintains a continuous conveyor-belt stage, lighting, and palette from frame 1 to 18, while Piece 1 switches abruptly between warm beige grids (frames 1-3, 10-15) and stark black voids (frames 4-9, 16-24)."
+     },
+     "words": {
+      "winner": "1",
+      "reason": "Piece 1 writes punchy, memorable headlines in a single voice ('Paid on every turn' in frame 3, 'Every omission keeps an address' in frame 6), whereas Piece 2 accumulates repetitive, multi-sentence paragraphs across beats (frames 2-4, 9-11)."
+     }
+    },
+    "overall": {
+     "winner": "1",
+     "reason": "Piece 1 delivers a far more engaging, metaphorical, and persuasive talk that uses its 3D stage to dramatize why Straitjacket matters rather than merely illustrating documentation."
+    }
+   }
+  },
+  {
+   "first": "plugin2",
+   "second": "stock",
+   "rep": 0,
+   "frames": [
+    "101dae2f5ffe1635",
+    "f11b5175d8868c73"
+   ],
+   "verdict": {
+    "criteria": {
+     "makes_its_case": {
+      "winner": "1",
+      "reason": "Piece 1 builds a clearer, tighter progression from raw log overflow (frames 1-4) to code indexing and edit-surviving anchors (frames 7-12) to cross-harness handoffs (frames 13-15), ending cleanly on its opening thesis in frame 18."
+     },
+     "shows_not_lists": {
+      "winner": "2",
+      "reason": "Piece 2 builds rich spatial metaphors that enact the claims\u2014such as the filing cabinet emitting a bounded digest (frames 4-6), dominoes toppling on cache invalidation (frames 16-18), and tangled chat wires resolving into a central ledger (frames 19-21)\u2014whereas Piece 1 more often leans on 3D bar charts (frames 5, 16-17)."
+     },
+     "every_beat_a_picture": {
+      "winner": "1",
+      "reason": "Piece 1 separates its HTML copy cleanly from the 3D stage on every frame (e.g., frames 9-12), whereas Piece 2 lets headlines collide with 3D geometry and code labels in frames 10, 11, 12, and 19, and barely changes the picture between frames 22 and 23."
+     },
+     "one_look": {
+      "winner": "1",
+      "reason": "Piece 1 maintains one continuous conveyor-belt laboratory in consistent light, palette, and typography from frame 1 to frame 18, while Piece 2 swings abruptly between warm cream grids (frames 1-3, 10-15, 25-27) and pitch-black voids (frames 4-9, 16-24)."
+     },
+     "words": {
+      "winner": "1",
+      "reason": "Piece 1 uses crisp, concrete sentences in one voice without filler ('Keep the evidence. Pass the address.' in frames 1 and 18; 'A line number is a position, not an identity.' in frame 9), while Piece 2 undercuts its punchy headlines with dry keyword lists underneath (frames 13, 20, 22, 23)."
+     }
+    },
+    "overall": {
+     "winner": "1",
+     "reason": "Piece 1 delivers a cohesive, legible, and tightly argued talk over one continuous 3D stage where text and image never fight, whereas Piece 2's inventive metaphors are undermined by text-over-object collisions and jarring light-to-dark scene switches."
+    }
+   }
+  },
+  {
+   "first": "plugin2",
+   "second": "stock",
+   "rep": 1,
+   "frames": [
+    "101dae2f5ffe1635",
+    "f11b5175d8868c73"
+   ],
+   "verdict": {
+    "criteria": {
+     "makes_its_case": {
+      "winner": "1",
+      "reason": "Piece 1 builds a tight, clear case from the log flood in frame 1 through search, edit-safe anchors, and harness handoffs (frames 7-15) back to its opening promise in frame 18, whereas Piece 2 dilutes the core pitch with detours like prompt cache economics in frames 16-18."
+     },
+     "shows_not_lists": {
+      "winner": "2",
+      "reason": "Piece 2 builds rich spatial metaphors that physically enact its claims\u2014such as the sliding anchor clamp in frames 10-12 and the central ledger replacing tangled chat lines in frames 19-21\u2014while Piece 1 relies more on literal 3D bar charts in frames 5, 16, and 17."
+     },
+     "every_beat_a_picture": {
+      "winner": "1",
+      "reason": "Piece 1 keeps text cleanly separated from the 3D stage in every frame (frames 1-18), whereas Piece 2 repeatedly lets headlines collide with 3D geometry and labels, making words hard to read in frames 10, 11, 19, 20, and 27."
+     },
+     "one_look": {
+      "winner": "1",
+      "reason": "Piece 1 maintains one cohesive clinical conveyor-belt laboratory from frame 1 to frame 18, while Piece 2's constant toggling between warm cream grids (frames 1-3, 10-15) and pitch-black voids (frames 4-9, 16-24) feels visually disjointed."
+     },
+     "words": {
+      "winner": "1",
+      "reason": "Piece 1 uses crisp, concrete sentences that advance the story without clutter (such as frames 9-11), whereas Piece 2 pads its punchy headlines with dry keyword lists underneath in frames 13, 19, 20, and 22."
+     }
+    },
+    "overall": {
+     "winner": "1",
+     "reason": "Piece 1 delivers a clearer, tighter five-minute developer talk on a single cohesive 3D stage with consistently legible typography, whereas Piece 2's inventive metaphors are undermined by text-over-model collisions and jarring background shifts."
+    }
+   }
+  }
+ ],
+ "aggregate": {
+  "plugin2 vs stock": {
+   "votes": {
+    "makes_its_case": {
+     "plugin2": 3,
+     "stock": 3
+    },
+    "shows_not_lists": {
+     "stock": 6
+    },
+    "every_beat_a_picture": {
+     "plugin2": 6
+    },
+    "one_look": {
+     "plugin2": 6
+    },
+    "words": {
+     "plugin2": 3,
+     "stock": 3
+    },
+    "overall": {
+     "plugin2": 3,
+     "stock": 3
+    }
+   },
+   "calls": 6,
+   "result": {
+    "makes_its_case": "no majority",
+    "shows_not_lists": "stock",
+    "every_beat_a_picture": "plugin2",
+    "one_look": "plugin2",
+    "words": "no majority",
+    "overall": "no majority"
+   }
+  }
+ },
+ "model": "gemini-4-carbon",
+ "thinking": "low"
+}

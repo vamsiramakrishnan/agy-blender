@@ -1,0 +1,23 @@
+STORY CHECKED in 37 s: nothing broken, 0 things a viewer would notice. Open the contact sheets below with your file viewer and look at every frame before you change anything.
+
+Measures:
+- Story: 'Straitjacket — Keep the evidence. Pass the address.', a deck in the theme 'paper', treatment 'grade', 8 scenes and 18 beats; ready 3.9 s after the page was asked for (desktop).
+- Desktop 1440x900: 18 of 18 beats photographed (13 s); share of the picture showing something, per beat: intro 18%; flood 21% 19% 15%; needle 18% 20%; find 36% 41%; anchor 40% 41% 41% 20%; handoff 17% 19% 21%; honest 13% 15%; close 29%.
+- Phone 390x844: 18 of 18 beats photographed (11 s); share of the picture showing something, per beat: intro 22%; flood 30% 30% 24%; needle 19% 23%; find 25% 27%; anchor 32% 32% 32% 30%; handoff 13% 14% 16%; honest 19% 21%; close 14%.
+- Words over the picture, their contrast with what is drawn behind them (WCAG's ratio; 3 for type of 24 px and up or bold of 19 px and up, 4.5 for smaller type): desktop 39 lines, the nearest to its bar 'evals/anchor-drift-2026-08-20.json · 40 Python...' at 5.0 (#anchor-4, 17 px, needs 4.5); phone 39 lines, the nearest to its bar 'docs/CODE-SEARCH.md · Straitjacket repo (868...' at 5.8 (#find-1, 12 px, needs 4.5).
+- Motion while a beat plays (desktop, at each scene's last beat; share of the picture that differs between progress 0.3 and 1, and between ambient time 1 s and 3 s): intro 16% and 1%; flood 19% and 0.81%; needle 25% and 2%; find 22% and 0.92%; anchor 23% and 0.28%; handoff 19% and 1%; honest 13% and 0.19%; close 16% and 1%.
+- The right arrow key goes from #intro-1 to #flood-1.
+- Opened at #anchor-2, the story shows that beat.
+- Downloaded (desktop, all beats): 1.9 MB in 28 files: scripts 0.7 MB, models 0.5 MB, images 0.4 MB, fonts 0.1 MB, styles 58 kB, documents 11 kB. Largest: assets/film-CQMk75Yk.js 0.4 MB, assets/three.core-BU-Ncdc5.js 0.2 MB, agy3d/evidence_vault/evidence_vault.glb 0.2 MB, agy3d/evidence_vault/evidence_vault_LOD1.glb 0.2 MB, agy3d/evidence_vault/evidence_vault_LOD2.glb 0.1 MB.
+- Scene (desktop, the heaviest beat): 76 draw calls and 50,470 triangles in one frame (most triangles at #flood-2); textures 59.1 MB on the graphics card in 76 textures (24.9 MB of it render targets). Counted by wrapping the page's WebGL draw and texture calls before its scripts ran.
+- While nothing moves (the first beat, 1.5 s, no input): it drew in 8 of 8 frames, and the picture changed.
+- With reduce motion set the page asks matchMedia and has a CSS rule; beat #anchor-2, reached with advance(), is shown finished at once: two pictures of the window a second apart are the same (0% of it differs), its words included. Picture: reduced.jpg.
+- Without WebGL: no errors; window.__story.mode is 'no-webgl' (why: 'this browser has no WebGL 2'); 18 of the 18 beats with lines show them as text (1,013 characters). Picture: nowebgl.jpg.
+- Facts: 21 elements name a source (data-src) against <run>/check_in/sources; all match. All 21 are held to a file that ships with the site (facts.json, which is not in that folder): what it holds is the site's own, and was not checked against the project the site is about.
+
+Pictures:
+- desktop contact sheet, one tile per beat: <run>/site_check/sheet_desktop.jpg (frames desktop_b00.jpg to desktop_b17.jpg)
+- phone contact sheet, one tile per beat: <run>/site_check/sheet_phone.jpg (frames phone_b00.jpg to phone_b17.jpg)
+- stills for the page without WebGL, one per scene at its last beat, the picture alone (8, 1280 x 800 px WebP, 28 kB each on average): <run>/site_check/stills (intro.webp, flood.webp, needle.webp, find.webp and 4 more). Copy them beside the page (stills/<scene id>.webp), show each in its scene's section of the article, and give it an alt text that says what it shows.
+- all frames, the picture-only frames and the full record (report.json) are in <run>/site_check
+- about these pictures: this browser puts pages together without the GPU path, and its screenshots then leave a black box in a WebGL canvas opposite every opaque panel (mirrored top to bottom). No visitor's browser does. The check tested for it and photographed each canvas on a layer of its own, which gives the true picture: the frames here are what a visitor sees. A screenshot script of your own on this machine will show those boxes; they are not the site's.

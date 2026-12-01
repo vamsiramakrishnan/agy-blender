@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Straitjacket — Evidence Containment for Coding Agents</title>
+    <meta
+      name="description"
+      content="An interactive 3D visual talk introducing Straitjacket: separating stored evidence from active context for coding agents."
+    />
+  </head>
+  <body>
+    <div id="app" data-theme="light">
+      <canvas id="stage" aria-label="Interactive 3D presentation stage"></canvas>
+
+      <!-- WebGL fallback -->
+      <div id="webgl-fallback" class="fallback hidden" role="alert">
+        <div class="fallback-card">
+          <p class="mono-tag">STRAITJACKET · WEBGL REQUIRED</p>
+          <h1>WebGL is unavailable in this browser.</h1>
+          <p>
+            Enable hardware acceleration or open this deck in a WebGL-capable browser to view the
+            interactive 3D stage.
+          </p>
+        </div>
+      </div>
+
+      <!-- Loading veil -->
+      <div id="loader" class="loader" aria-live="polite">
+        <div class="loader-inner">
+          <div class="loader-mark"></div>
+          <p class="loader-label">LOADING INSTRUMENTS</p>
+        </div>
+      </div>
+
+      <!-- Minimal top bar -->
+      <header class="hud-top">
+        <button id="btn-overview" class="brand-pill" type="button" title="Jump to scene (G)">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span class="brand-name">STRAITJACKET</span>
+          <span id="scene-counter" class="scene-counter">01 / 09</span>
+        </button>
+
+        <div class="hud-actions">
+          <button id="btn-auto" class="hud-btn" type="button" aria-pressed="false" title="Toggle auto-play (A)">
+            <span class="btn-dot" aria-hidden="true"></span>
+            <span>Auto</span>
+          </button>
+          <button id="btn-notes" class="hud-btn" type="button" aria-pressed="false" title="Toggle speaker notes (N)">
+            <span>Notes</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Slide claim overlay (few words, dynamically placed per beat) -->
+      <main id="claim-layer" class="claim-layer" data-placement="bottom-left" aria-live="polite">
+        <div class="claim-inner">
+          <p id="claim-kicker" class="claim-kicker"></p>
+          <h1 id="claim-title" class="claim-title"></h1>
+          <p id="claim-sub" class="claim-sub"></p>
+        </div>
+      </main>
+
+      <!-- Subtle tap hint on beat 1.1 only -->
+      <div id="tap-hint" class="tap-hint">
+        <span>Arrow keys or tap to step</span>
+        <span class="hint-sep">·</span>
+        <span>N for speaker notes</span>
+      </div>
+
+      <!-- Speaker notes drawer (collapsible) -->
+      <aside id="notes-drawer" class="notes-drawer" aria-label="Speaker notes" aria-hidden="true">
+        <div class="notes-header">
+          <span id="notes-beat-tag" class="notes-beat-tag">BEAT 1.1</span>
+          <span class="notes-timing">~5 MIN TALK · SPOKEN TRACK</span>
+          <button id="btn-notes-close" class="notes-close" type="button" aria-label="Close speaker notes">
+            ×
+          </button>
+        </div>
+        <p id="notes-text" class="notes-text"></p>
+      </aside>
+
+      <!-- Scene quick-jump drawer -->
+      <nav id="overview-drawer" class="overview-drawer" aria-label="Scene index" aria-hidden="true">
+        <div class="overview-card">
+          <div class="overview-header">
+            <span class="mono-tag">TALK OUTLINE · 9 SCENES · 27 BEATS</span>
+            <button id="btn-overview-close" class="notes-close" type="button" aria-label="Close scene index">
+              ×
+            </button>
+          </div>
+          <ol id="overview-list" class="overview-list"></ol>
+        </div>
+      </nav>
+
+      <!-- Bottom HUD: step controls + recurring Straitjacket handle motif -->
+      <footer class="hud-bottom">
+        <div class="step-controls">
+          <button id="btn-prev" class="step-btn" type="button" aria-label="Previous beat" title="Previous (←)">
+            ←
+          </button>
+          <div id="beat-pips" class="beat-pips" aria-label="Beats in current scene"></div>
+          <button id="btn-next" class="step-btn" type="button" aria-label="Next beat" title="Next (→)">
+            →
+          </button>
+        </div>
+
+        <div id="handle-motif" class="handle-motif" data-state="neutral">
+          <span class="motif-led" aria-hidden="true"></span>
+          <code id="motif-text" class="motif-text">ctx-harness v0.5.0</code>
+        </div>
+      </footer>
+
+      <!-- Razor-thin progress rail along very bottom -->
+      <div class="progress-rail" aria-hidden="true">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

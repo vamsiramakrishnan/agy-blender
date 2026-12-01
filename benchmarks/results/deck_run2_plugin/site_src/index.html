@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en" data-story-theme="paper">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Straitjacket — Keep the evidence. Pass the address.</title>
+  <meta name="description" content="How Straitjacket helps coding agents find the code they need and hand work across harnesses using verifiable addresses instead of raw transcripts.">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <header class="strip">
+    <span class="mark">Straitjacket · ctx-harness</span>
+    <span class="count" id="count"></span>
+  </header>
+
+  <main class="picture" id="picture">
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <p class="loading" id="loading" role="status"></p>
+  </main>
+
+  <p class="note" id="note" hidden>This browser cannot show the 3D stage, so here is the talk as an article.</p>
+
+  <article id="story" aria-live="polite">
+    <section data-scene="intro" data-layout="title">
+      <h1>Straitjacket</h1>
+      <img class="still" src="./stills/intro.webp" alt="The Evidence Bench: a towering crimson 302,628-token raw log stack beside the compact local Evidence Vault and a glowing cobalt address ticket on the bus rail.">
+      <div data-beat>
+        <p class="lede">Keep the evidence. Pass the address.</p>
+        <aside data-notes>Coding agents drown in their own tool output and lose context at every handoff. Straitjacket stores bytes once on disk and passes small, verifiable addresses instead.</aside>
+      </div>
+    </section>
+
+    <section data-scene="flood" data-layout="left">
+      <h2 class="kicker">01 · Capture once</h2>
+      <img class="still" src="./stills/flood.webp" alt="Capture station: the raw 20,001-line log flood stored inside the local Evidence Vault, emitting a compact 531-token digest and a retrieval address ticket.">
+      <div data-beat>
+        <p>One failing test dumps <span data-src="facts.json#/field_needle/lines/said">20,001 lines</span>.</p>
+        <aside data-notes>Run pytest on a real repo and twenty thousand lines enter the prompt. That single flood stays resident and gets re-billed on every turn that follows.</aside>
+      </div>
+      <div data-beat>
+        <p>Head-and-tail truncation drops <span data-src="facts.json#/field_needle/quiet_line/said">line 14,238</span>.</p>
+        <aside data-notes>Cutting out the middle shrinks the log, but it destroys the one quiet INFO line at 14,238 explaining why the circuit breaker fell back.</aside>
+      </div>
+      <div data-beat>
+        <p><code>ctx run</code> stores the log and emits an address.</p>
+        <aside data-notes>Straitjacket captures stdout locally on disk, surfaces the rare template in a compact digest, and returns a retrieval handle like run:8956c843e556.</aside>
+      </div>
+    </section>
+
+    <section data-scene="needle" data-layout="left">
+      <h2 class="kicker">02 · Bounded without loss</h2>
+      <img class="still" src="./stills/needle.webp" alt="Comparison of log containment strategies: naive 302,628-token flood, head-and-tail and Headroom dropping the quiet clue, versus ctx run at 531 tokens with reversible ctx get retrieval.">
+      <div data-beat>
+        <p class="big" data-src="facts.json#/field_needle/sj_tokens/said">531 tokens</p>
+        <p class="lede">From <span data-src="facts.json#/field_needle/raw_tokens/said">302,628 tokens</span> — <span data-src="facts.json#/field_needle/ratio/said">570× smaller</span>, quiet clue intact.</p>
+        <p class="source" data-src="facts.json#/field_needle/source">evals/field-needle-record.json · 20,001-line log (o200k_base)</p>
+        <aside data-notes>Across seven containment strategies on the same 302,628-token log, Straitjacket is the only one that stays bounded, keeps the quiet needle, and emits an address.</aside>
+      </div>
+      <div data-beat>
+        <p>Omission stays reversible with <code>ctx get</code>.</p>
+        <aside data-notes>Compression ratio is a trap if you lose the clue. Because the original bytes stay in the store, the agent pulls twenty lines only when needed.</aside>
+      </div>
+    </section>
+
+    <section data-scene="find" data-layout="right">
+      <h2 class="kicker">03 · Find code fast</h2>
+      <img class="still" src="./stills/find.webp" alt="Local code index station: 868 repository files resynced in 45 milliseconds and filtered straight down to 6 candidate files for parse_ref in 1 millisecond.">
+      <div data-beat>
+        <p>Resync <span data-src="facts.json#/code_index/files/said">868 files</span> in <span data-src="facts.json#/code_index/resync_ms/said">45 ms</span>.</p>
+        <p class="source" data-src="facts.json#/code_index/source">docs/CODE-SEARCH.md · Straitjacket repo (868 files, 11.5 MB)</p>
+        <aside data-notes>Agents also burn turns opening entire modules just to locate one function. Straitjacket keeps a local trigram and symbol index verified live on every query.</aside>
+      </div>
+      <div data-beat>
+        <p><code>ctx def</code> jumps straight to <span data-src="facts.json#/code_index/candidates/said">6 candidate files</span>.</p>
+        <aside data-notes>Instead of grepping raw text and dumping whole files into context, ctx search, ctx def, and ctx refs return the exact symbol range and call sites.</aside>
+      </div>
+    </section>
+
+    <section data-scene="anchor" data-layout="left">
+      <h2 class="kicker">04 · Survive edits</h2>
+      <img class="still" src="./stills/anchor.webp" alt="Content anchor station: inserting two imports shifts code from L4:5 to L6:7 while anchor @07407f1c tracks the moved block, achieving 0 wrong answers across 1,920 post-edit lookups.">
+      <div data-beat>
+        <p>A line number is a position, not an identity.</p>
+        <aside data-notes>Captured logs never change, so a run handle stays fixed forever. Live source files are different because the agent is actively editing them between turns.</aside>
+      </div>
+      <div data-beat>
+        <p>Insert two lines above, and <code>L4:5</code> silently lies.</p>
+        <aside data-notes>Add two imports at the top of the file and bare lines four to five still exit zero while returning the wrong function. In tests, 99.9 percent drifted silently.</aside>
+      </div>
+      <div data-beat>
+        <p><code>@07407f1c</code> follows moved code—or refuses.</p>
+        <aside data-notes>Attach a nine-character content anchor to the line range. If the block moves, Straitjacket relocates it automatically. If it was rewritten, it refuses loudly.</aside>
+      </div>
+      <div data-beat="swap">
+        <p class="big" data-src="facts.json#/anchor_drift/wrong/said">0 wrong answers</p>
+        <p class="lede"><span data-src="facts.json#/anchor_drift/relocated/said">1,452 relocated</span> · <span data-src="facts.json#/anchor_drift/refused/said">466 refused</span> across <span data-src="facts.json#/anchor_drift/total/said">1,920 lookups</span>.</p>
+        <p class="source" data-src="facts.json#/anchor_drift/source">evals/anchor-drift-2026-08-20.json · 40 Python files, 1,920 post-edit lookups</p>
+        <aside data-notes>Across 1,920 post-edit lookups on forty real Python files, content anchors relocated 1,452 times, refused 466 unrecoverable rewrites, and returned wrong code zero times.</aside>
+      </div>
+    </section>
+
+    <section data-scene="handoff" data-layout="statement">
+      <h2 class="kicker">05 · Hand off work</h2>
+      <img class="still" src="./stills/handoff.webp" alt="Task ledger station: independent coding harnesses such as Claude, Codex, and Antigravity keep their own models and auth while passing compact addresses through one append-only JSONL ledger managed by a deterministic steward.">
+      <div data-beat>
+        <p>Harnesses never talk to each other.</p>
+        <aside data-notes>Multi-agent runs collapse when you forward giant transcripts between models. Straitjacket enforces one rule across seven harnesses: workers never forward conversations.</aside>
+      </div>
+      <div data-beat>
+        <p>They pass addresses through one task ledger.</p>
+        <aside data-notes>Worker one drops a failing test, anchored source range, or verified edit receipt onto an append-only JSONL ledger. Worker two picks up the address directly.</aside>
+      </div>
+      <div data-beat="swap">
+        <p>Your harness keeps its model, auth, and tools.</p>
+        <aside data-notes>A deterministic steward classifies failures, guards actual spend, and resumes crashed routes. Your harness still runs the model, authenticates you, and owns tool permissions.</aside>
+      </div>
+    </section>
+
+    <section data-scene="honest" data-layout="right">
+      <h2 class="kicker">06 · Receipts before promises</h2>
+      <img class="still" src="./stills/honest.webp" alt="Benchmark receipts: 177 vs 54 held-out DeepSWE tests passed, 43 percent less spend on typed recovery, alongside the honest caveat that small bounded canary tasks cost $0.67 native versus $0.92 wrapped.">
+      <div data-beat>
+        <p class="big" data-src="facts.json#/deepswe/sj_passed/said">177 vs 54</p>
+        <p class="lede">Held-out tests passed on DeepSWE · <span data-src="facts.json#/task_ledger/recovery_saving_pct/said">43% less spend</span> on typed recovery.</p>
+        <p class="source" data-src="facts.json#/deepswe/source">evals/agentbench/deepswe-2026-09-13.md · 8 Python tasks, Haiku, 60-turn cap</p>
+        <aside data-notes>On eight DeepSWE Python tasks with Haiku at sixty turns, the wrapped arm passed 177 held-out tests against 54 for plain Claude, and typed recovery cut retry spend 43 percent.</aside>
+      </div>
+      <div data-beat>
+        <p>Small, bounded tasks can stay native (<span data-src="facts.json#/canary/naive_cost/said">$0.67</span> vs <span data-src="facts.json#/canary/sj_cost/said">$0.92</span>).</p>
+        <p class="source" data-src="facts.json#/canary/source">evals/agentbench/RESULTS.md · 3 live canary tasks (3/3 both arms)</p>
+        <aside data-notes>Straitjacket publishes where it costs more too. On small already-bounded tasks, wrapper overhead can exceed native cost. Use it when evidence outlives the turn.</aside>
+      </div>
+    </section>
+
+    <section data-scene="close" data-layout="left">
+      <h2>Keep the evidence. Pass the address.</h2>
+      <img class="still" src="./stills/close.webp" alt="Closing vista of the Evidence Bench: the raw flood stowed cleanly inside the Evidence Vault while the glowing cobalt address ticket glides along the illuminated bus rail.">
+      <div data-beat>
+        <p class="lede"><code>pip install ctx-harness</code><br><code>ctx run -- pytest -q</code></p>
+        <aside data-notes>Store outputs once, anchor every code reference, and pass addresses across harnesses instead of chat histories. Try ctx run on your next failing test suite.</aside>
+      </div>
+    </section>
+  </article>
+
+  <nav class="controls" aria-label="Deck">
+    <button type="button" id="theme">Theme</button>
+    <button type="button" id="back">Back</button>
+    <button type="button" id="auto" aria-pressed="false">Auto</button>
+    <button type="button" id="next">Next</button>
+  </nav>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

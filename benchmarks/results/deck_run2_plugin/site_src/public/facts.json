@@ -1,0 +1,49 @@
+{
+  "about": "Verified measurements from Straitjacket (ctx-harness v0.5.0) repository receipts. Both index.html (via data-src) and the 3D Evidence Bench world read these values.",
+  "field_needle": {
+    "lines": { "value": 20001, "said": "20,001 lines" },
+    "raw_tokens": { "value": 302628, "said": "302,628 tokens" },
+    "quiet_line": { "value": 14238, "said": "line 14,238" },
+    "trunc_tokens": { "value": 1219, "said": "1,219 tokens" },
+    "headroom_tokens": { "value": 357, "said": "357 tokens" },
+    "sj_tokens": { "value": 531, "said": "531 tokens" },
+    "ratio": { "value": 570, "said": "570× smaller" },
+    "source": "evals/field-needle-record.json · 20,001-line log (o200k_base)"
+  },
+  "code_index": {
+    "files": { "value": 868, "said": "868 files" },
+    "resync_ms": { "value": 45, "said": "45 ms" },
+    "candidates": { "value": 6, "said": "6 candidate files" },
+    "query_ms": { "value": 1, "said": "1 ms" },
+    "source": "docs/CODE-SEARCH.md · Straitjacket repo (868 files, 11.5 MB)"
+  },
+  "anchor_drift": {
+    "total": { "value": 1920, "said": "1,920 lookups" },
+    "unanchored_drift_pct": { "value": 99.9, "said": "99.9%" },
+    "relocated": { "value": 1452, "said": "1,452 relocated" },
+    "verified": { "value": 2, "said": "2 verified" },
+    "refused": { "value": 466, "said": "466 refused" },
+    "wrong": { "value": 0, "said": "0 wrong answers" },
+    "source": "evals/anchor-drift-2026-08-20.json · 40 Python files, 1,920 post-edit lookups"
+  },
+  "task_ledger": {
+    "harnesses": { "value": 7, "said": "7 coding harnesses" },
+    "recovery_saving_pct": { "value": 43, "said": "43% less spend" },
+    "ledger_spend": { "value": 0.48, "said": "$0.48" },
+    "fixed_spend": { "value": 0.84, "said": "$0.84" },
+    "launches_saved": { "value": 6, "said": "6 of 16 launches saved" },
+    "source": "evals/task-ledger-replay-2026-09-02.md · model-free replay"
+  },
+  "deepswe": {
+    "sj_passed": { "value": 177, "said": "177 vs 54" },
+    "naive_passed": { "value": 54, "said": "54" },
+    "sj_cost": { "value": 5.74, "said": "$5.74" },
+    "naive_cost": { "value": 5.42, "said": "$5.42" },
+    "source": "evals/agentbench/deepswe-2026-09-13.md · 8 Python tasks, Haiku, 60-turn cap"
+  },
+  "canary": {
+    "sj_cost": { "value": 0.92, "said": "$0.92" },
+    "naive_cost": { "value": 0.67, "said": "$0.67" },
+    "source": "evals/agentbench/RESULTS.md · 3 live canary tasks (3/3 both arms)"
+  }
+}

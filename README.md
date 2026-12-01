@@ -122,6 +122,15 @@ float where the plugin's stand on a floor and for text over its 3D; the site che
 without WebGL.
 Details: [round eight](benchmarks/ROUND_EIGHT.md).
 
+A deck of slides was asked for too: HTML slides over a three.js stage, about the same project. The first time the
+stock agent's deck won a blind comparison in four verdicts of four. Its pictures said what they were, and the
+plugin's were unnamed blocks on an empty floor, which is what the skill had asked for. After the kit could put a
+name on a part, the check named an empty frame and the skill's text was rewritten, the plugin's second deck and the
+same stock deck are level: three verdicts each, each going to the deck shown first. The stock deck still shows
+rather than lists in every verdict, because its things act out its claims where the plugin's stand beside them, and
+it took half the model calls and tokens (33 and 4.6 M against 65 and 9.0 M). Details:
+[round nine](benchmarks/ROUND_NINE.md).
+
 ## Try it
 
 1. From a clone of this repository, with Python 3.11 or newer: `pip install -e ".[dev]"`.

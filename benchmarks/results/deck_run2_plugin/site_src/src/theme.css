@@ -1,0 +1,173 @@
+/* theme.css: Straitjacket "Addressable Evidence" visual tokens across all five deck themes.
+   --accent = bounded, addressed, controlled (cobalt blue)
+   --accent-2 = resident flood, loss, silent drift (signal crimson)
+   --lit / --shade = storage, structure, architectural workbench */
+
+:root {
+  --stack-grotesk: "Space Grotesk Variable", "Space Grotesk", "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --stack-sans: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --stack-serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+  --stack-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+}
+
+/* paper: archival daylight drafting table. Cool off-white stock, carbon ink, Straitjacket cobalt blue + signal red. */
+:root {
+  color-scheme: light;
+  --paper: #f1f4f9;
+  --paper-2: #d8e1ee;
+  --ink: #0f172a;
+  --muted: #475569;
+  --accent: #1d4ed8;
+  --accent-2: #dc2626;
+  --lit: #ffffff;
+  --shade: #8d9eb8;
+  --font-display: var(--stack-grotesk);
+  --font-text: var(--stack-sans);
+  --font-mono: var(--stack-mono);
+  --weight-display: 600;
+  --radius: 4px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 0.48s;
+  --scrim: transparent;
+
+  --style-display: normal;
+  --case-display: none;
+  --track-display: -0.028em;
+  --leading-display: 1.04;
+  --weight-text: 400;
+  --scale: 1;
+  --wrap: balance;
+  --scrim-edge: 1.4cqmin;
+}
+
+/* ink: architectural darkroom slate. Deep obsidian navy, crisp bone white, electric cobalt blue + crimson alert. */
+[data-story-theme="ink"] {
+  color-scheme: dark;
+  --paper: #0b101b;
+  --paper-2: #162033;
+  --ink: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #3b82f6;
+  --accent-2: #f87171;
+  --lit: #d4deed;
+  --shade: #25334d;
+  --font-display: var(--stack-grotesk);
+  --font-text: var(--stack-sans);
+  --font-mono: var(--stack-mono);
+  --weight-display: 600;
+  --radius: 3px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 0.55s;
+  --scrim: transparent;
+
+  --style-display: normal;
+  --case-display: none;
+  --track-display: -0.025em;
+  --leading-display: 1.04;
+  --weight-text: 400;
+  --scale: 1;
+  --wrap: balance;
+  --scrim-edge: 1.4cqmin;
+}
+
+/* poster: bold architectural blueprint poster. */
+[data-story-theme="poster"] {
+  color-scheme: light;
+  --paper: #ff7a38;
+  --paper-2: #ff9a62;
+  --ink: #0b1138;
+  --muted: #3b1a3c;
+  --accent: #1c36e0;
+  --accent-2: #fff1d6;
+  --lit: #fff1d6;
+  --shade: #0b1138;
+  --font-display: var(--stack-sans);
+  --font-text: var(--stack-sans);
+  --font-mono: var(--stack-mono);
+  --weight-display: 900;
+  --radius: 0px;
+  --ease: cubic-bezier(0.6, 0, 0.1, 1);
+  --dur: 0.32s;
+  --scrim: var(--paper);
+
+  --style-display: normal;
+  --case-display: uppercase;
+  --track-display: -0.035em;
+  --leading-display: 0.96;
+  --weight-text: 600;
+  --scale: 1;
+  --wrap: balance;
+  --scrim-edge: 0px;
+}
+
+/* halftone: risograph two-ink technical manual. */
+[data-story-theme="halftone"] {
+  color-scheme: light;
+  --paper: #dfeadd;
+  --paper-2: #c3d6c4;
+  --ink: #103b2c;
+  --muted: #365e4e;
+  --accent: #1d4ed8;
+  --accent-2: #d9385a;
+  --lit: #f1f7ee;
+  --shade: #2c5d4b;
+  --font-display: var(--stack-grotesk);
+  --font-text: var(--stack-mono);
+  --font-mono: var(--stack-mono);
+  --weight-display: 700;
+  --radius: 3px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 0.45s;
+  --scrim: var(--paper);
+
+  --style-display: normal;
+  --case-display: none;
+  --track-display: -0.04em;
+  --leading-display: 1;
+  --weight-text: 400;
+  --scale: 0.98;
+  --wrap: pretty;
+  --scrim-edge: 1.4cqmin;
+}
+
+/* glyph: terminal blueprint rendered in text characters. */
+[data-story-theme="glyph"] {
+  color-scheme: dark;
+  --paper: #0d2647;
+  --paper-2: #143660;
+  --ink: #e6f0ff;
+  --muted: #9bb4d6;
+  --accent: #ffd166;
+  --accent-2: #ff7b66;
+  --lit: #e6f0ff;
+  --shade: #3f6fb0;
+  --font-display: var(--stack-mono);
+  --font-text: var(--stack-mono);
+  --font-mono: var(--stack-mono);
+  --weight-display: 700;
+  --radius: 0px;
+  --ease: cubic-bezier(0.1, 0.9, 0.2, 1);
+  --dur: 0.3s;
+  --scrim: var(--paper);
+
+  --style-display: normal;
+  --case-display: none;
+  --track-display: 0em;
+  --leading-display: 1.14;
+  --weight-text: 400;
+  --scale: 0.84;
+  --wrap: pretty;
+  --scrim-edge: 0.7cqmin;
+}
+
+/* Inline code tokens (commands, handles, anchors) in Straitjacket's byte-shaped mono grammar */
+#story code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  font-weight: 500;
+  padding: 0.08em 0.32em;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
