@@ -1,6 +1,6 @@
 """The stage of the story-slides-3d starter: one fluid three.js picture under a deck's slides.
 
-Three things are held here (the contract, story/CONTRACT2.md, sections 2 to 5):
+Five things are held here (the contract: story/CONTRACT2.md, sections 2 to 5, and story/CONTRACT3.md, part K):
 
 - **the deck the starter ships**, "How heavy is a cloud?": its page says what the contract's table says, its numbers
   follow from its premises and are the ones in ``facts.json`` (which the stage reads too), it boots clean, every beat
@@ -12,11 +12,11 @@ Three things are held here (the contract, story/CONTRACT2.md, sections 2 to 5):
   built once; between two of its scenes the picture is not cut, the camera travels (at 0 the leaving scene's picture,
   at 1 the arriving scene's first state, between them a camera strictly between the two, one scene drawn per frame);
   and each of the six mechanisms is posed and gives its number back;
-- **what makes a part say what it is** (story/CONTRACT3.md, part K), on the same lab: a label shows its text in the
-  page's faces and the theme's colours, follows a change of theme, and brings a frame when its face arrives late; a
-  block has rounded edges and costs the triangles the kit says, and a glow is its colour whatever the light; the
-  rows of ``lines`` are posed absolutely, each of its four poses changes the picture, a page of no rows is a page
-  like any other, and a colour the theme has not is refused;
+- **what makes a part say what it is**, on the same lab: a label shows its text in the page's faces and the theme's
+  colours, follows a change of theme, and brings a frame when its face arrives late; a block has rounded edges and
+  costs the triangles the kit says, and a glow is its colour whatever the light; the rows of ``lines`` are posed
+  absolutely, each of its four poses changes the picture, a page of no rows is a page like any other, and a colour
+  the theme has not is refused;
 - **the second example**, "Find it in ten looks" (``examples/drawers``, laid over a copy of the starter as the film
   is): its numbers follow from its premises and the page shows them, every beat changes the picture and shows
   something in a sixth of the frame or more, within a budget of triangles, and it and the film run in all five
