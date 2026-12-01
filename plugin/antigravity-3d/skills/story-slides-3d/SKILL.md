@@ -16,37 +16,51 @@ description: >-
 # Story slides in 3D
 
 A deck that is not a list of bullet points: each slide is a few words in HTML over a 3D stage that shows what the
-words claim, the stage is one world the camera moves through from slide to slide, and one theme styles the words and
-the world alike. A viewer steps through it with a key or a tap; a speaker has notes; left alone it plays as a film.
+words claim, in pictures a viewer can read without the words. One theme styles the words and the stage alike, and
+where the argument is one journey the stage is one world the camera moves through. A viewer steps through it with a
+key or a tap; a speaker has notes; left alone it plays as a film.
 
 This skill is the method. Three things beside it hold the details, read when the step needs them:
 
 - `starter/`: a small deck with the plumbing right. The slides are the page's own HTML (a section per scene, a part
   per beat, seven layouts); the stage is an engine in which every picture is a function of a state; five themes;
-  camera travel inside a world and five cuts between worlds; mechanisms for the common kinds of claim; keys, a link
-  to every beat, an overview, speaker notes, auto-play, reduced motion, an article where WebGL is missing; a hook for
-  checks. Its example is a six-slide talk to replace. Its tests run it in a browser.
-- `examples/film/`: the same engine as a short film: captions under the picture, a halftone print, cuts.
+  camera travel inside a world and five cuts between worlds; pieces that make a thing say what it is (labels, lines
+  of text, rounded blocks, glow) and mechanisms for quantities; keys, a link to every beat, an overview, speaker
+  notes, auto-play, reduced motion, an article where WebGL is missing; a hook for checks. Its example is a six-slide
+  talk to replace. Its tests run it in a browser.
+- `examples/drawers/`: a small deck about a software claim, made of labelled things. `examples/film/`: the same
+  engine as a short film: captions under the picture, a halftone print, cuts.
 - [staging.md](staging.md): how a picture is made here: a world and its scenes, the theme on the stage, the camera,
   travel, the mechanisms, events, the slide's words, a film's light, cuts and props, each with the starter's own code.
 
-The method was read from two pieces the plugin's owner pointed to: a conference talk of 13 scenes and 43 beats in
-which a dull slide turns into a world, and a noir of seven scenes printed in text characters. Where a number below
-says "the talk" or "the noir", it was counted in them.
+Do not read the engine to use it. `film.js`, `main.js`, `caption.js`, `print.js`, `cuts.js` and `style.css` are
+plumbing, and staging.md lists what they give you; every file read is carried by every later call. Read the kit's
+comments, the piece you are about to use, and one scene.
+
+The method was read from two pieces the plugin's owner pointed to (a conference talk of 13 scenes and 43 beats in
+which a dull slide turns into a world, and a noir of seven scenes printed in text characters) and corrected by its
+first run against a stock agent: a blind judge preferred the stock deck because its pictures said what they were,
+and called this skill's "abstract blocks and slabs, too generic to read without the text". Where a number below says
+"the talk" or "the noir", it was counted in them.
 
 ## What makes slides not boring
 
 1. **One claim a slide, shown and not listed.** The stage shows the claim happening; the slide carries one to twelve
    words of it; what a speaker would say goes in the notes.
-2. **A metaphor where the claim needs one, and only there.** A quantity, a ratio, a size, a change, a constraint or a
+2. **The picture says what it is.** Cover the words: a viewer can still say what happened. So a thing carries its
+   name (a label on it, real lines of code, a part you recognise) and behaves as the claim says. A grey block is
+   nothing until it is named, and a deck of unnamed blocks is a deck of captions.
+3. **The subject fills the frame.** It takes a third of the picture or more. An empty frame is not calm, it is
+   empty: room for the words comes from where the camera stands, never from clearing the set.
+4. **A metaphor where the claim needs one, and only there.** A quantity, a ratio, a size, a change, a constraint or a
    mechanism is made into a thing in space that behaves as the claim says. A definition, a transition or a thank-you
    is a plain slide: good type over a quiet stage.
-3. **One world.** The things the claims are made of stand in one place, and going to the next slide is a camera move
-   through it. What a later slide reveals was already there.
-4. **One theme.** The same few colours, the same type, the same light and the same motion on every slide, in the
-   words and in the world.
-5. **A beat changes one thing**: a line of words, or the world. Never nothing, rarely both.
-6. **Every picture is a function of the scene, the beat's progress and the time**, so any slide opens from a link,
+5. **One look, and one world where the argument is one journey.** The same few colours, the same type, the same
+   light and the same motion on every slide. Where the claims are stations of one process, their things stand in
+   one place and the next slide is a camera move through it. Where they are not, give each scene its own set in the
+   same look and cut between them: a shared floor with little on it helps nobody.
+6. **A beat changes one thing**: a line of words, or the picture. Never nothing, rarely both.
+7. **Every picture is a function of the scene, the beat's progress and the time**, so any slide opens from a link,
    plays backwards, and photographs the same twice.
 
 ## Write first, build later
@@ -78,13 +92,15 @@ at its page).
 
 ### 1. The argument and the beat sheet
 
-Head the file with five lines:
+Head the file with these lines:
 
 - **Claim**: the one sentence the audience should leave with. For a fiction, the premise: someone, a place, what
   changes.
+- **Promise**, in a deck about a project: its own summary, copied (the first paragraph of its README). Every clause
+  of it is covered by a claim below, and the file says which. A clause no claim covers is a missing slide.
 - **Audience and voice**: who is listening and what they believe before it starts; who speaks, and how.
 - **World**: the one place the deck's things stand in (a workbench, a harbour, a sky over a plain), chosen so that
-  every metaphor below can be an object in it.
+  every metaphor below can be an object in it; or, where the claims share no place, the set of each scene.
 - **Theme**: one of the starter's five, or its tokens changed to the project's own colours and type (step 3).
 - **Motif**: one thing that is in every scene. The talk's is the slide itself: its page number in a corner of every
   scene, which grows as its argument does. The noir's is a light with a source, named in every caption.
@@ -108,6 +124,8 @@ For each claim, decide how the slide makes it:
 
   | the claim is | show it as | mechanism |
   |---|---|---|
+  | about a named thing (a file, a tool, an agent, a step) | the thing, with its name on it | `kit.label`, `kit.block` |
+  | about text (a log, code, a prompt, a list) | its real lines: kept, marked, moved, cut | `lines` |
   | a count | that many things arriving | `field` |
   | a thing made of many | the many gathering into the thing, or the thing coming apart | `field`, morphed |
   | a part of a whole | one marked slab in a stack of them | `stack` |
@@ -118,7 +136,8 @@ For each claim, decide how the slide makes it:
   | a process | stations along a path, the followed thing moving between them | the world itself |
 
   The test of a metaphor: with the words hidden, could a viewer say what happened and guess the claim? A picture
-  that only decorates its claim (a glowing network for "AI") fails it, and a plain slide is better.
+  that only decorates its claim (a glowing network for "AI") fails it, and so does a row of unnamed slabs that
+  stands for "a log". Name the things, or use a plain slide.
 - **Prove it**: a number with its source on the slide. In a deck about a project every number carries its source;
   the scroll skill's recipe "Facts with their source" ([recipes.md](../scroll-3d-website/recipes.md)) works here
   unchanged, and the check reads the same attributes.
@@ -147,7 +166,7 @@ What the table has to satisfy, and why:
   thirds.
 - **In a deck about a project, one real thing is followed through, and somebody needs it to arrive.** Give the deck
   someone who wants something the project provides (an agent with a failing test and a log too long to pass on): a
-  mechanism is understood by what it does for them.
+  mechanism is understood by what it does for them. And every clause of the Promise has its slide.
 
 ### 2. The deck in blocks
 
@@ -195,14 +214,16 @@ that accumulates shows each of them a different picture.
 | `s.still` | true under reduced motion: beats appear finished and `s.t` stands still | |
 
 "In blocks" means the world out of the kit's boxes at real sizes (a door 2 m, a desk 0.75 m, a house 6 m; the kit has
-a figure of 1.8 m), the theme's light, and for each scene the camera where it will stand. `npx vite` serves the deck;
+a figure of 1.8 m), each block with its name on it (a block that does not say what it is tells a storyboard
+nothing), the theme's light, and for each scene the camera where it will stand, close enough that the subject fills
+a third of the frame. `npx vite` serves the deck;
 `npx vite build` writes it to `dist/` with relative paths, so it works from any folder of a host (`npx vite build
 --outDir site` when the task names another folder for the result). Build, run `check_site` on the built folder, and
 read its contact sheet as a storyboard:
 
-- Is each slide's subject found at the tile's size, and do the words lie where the picture is quiet?
+- With the words covered, can you say what each tile shows, and do the tiles in order still say something?
+- Is each slide's subject large at the tile's size, and do the words have room beside it?
 - Does every beat's tile differ from the one before it, in its words or in its picture?
-- With the words covered, do the tiles in order still say something?
 
 Where the answer is no, change the beat sheet first and the scene second.
 
@@ -229,10 +250,14 @@ Where the answer is no, change the beat sheet first and the scene second.
 - **Paint with the theme, light with the theme.** The kit's `paint` is a material in a theme colour and its `rig` is
   the theme's light; a deck made with them reads in every theme. A literal colour is for the one thing that must
   keep it.
-- **One accent, for the thing the deck follows.** Everything else in the lit and the shaded colour.
-- **Keep the words' part of the frame quiet.** Each layout leaves the picture a part of the frame and takes a part
-  for the words: keep the subject out of the words' part, and that part even in tone. The check measures the
-  contrast of every line against the picture under it.
+- **Colour means something.** What a scene is about is in the accent; what opposes it, fails or floods is in the
+  second accent; structure is in the lit and the shaded colour. A scene whose subject is grey has no subject.
+- **Made things look made.** The kit's `block` has rounded edges, its `glow` is a surface that gives light (a lamp
+  strip, a screen, a lit edge), its `label` puts a name on a part. A hero object built from these takes a minute.
+- **Give the words room with the camera.** Each layout takes a part of the frame for the words: stand the camera so
+  the subject fills the rest. Do not move the set apart or empty it to clear that part: the check names a frame
+  that is mostly empty as readily as a line that is hard to read. Where the picture has to lie under the words, the
+  scene asks for a label under them (staging.md), and that is the last resort: it covers picture.
 - **Three depths**: something near at an edge of the frame, the subject, something far and dim.
 - **Build what the camera sees, from the side it sees it.**
 - **Under a cell theme** (`halftone`, `glyph`) a detail smaller than two cells does not exist, and neither does a
@@ -271,9 +296,11 @@ Where the answer is no, change the beat sheet first and the scene second.
 
 ### 5. A prop from the plugin
 
-Where the camera comes close to one thing whose shape matters and boxes cannot give it (a house, an engine, a lens),
-have the plugin build it. `src/props.js` has an entry per prop, and a scene asks the kit for it by name: until the
-real one is installed it gets the scene's own version in blocks, so the deck never waits for a prop. Build, deliver
+Every scene has a subject a viewer recognises. Most are built in code from the kit in a minute each. Where the
+camera comes close to one thing whose shape itself matters (a mechanism, a tool, a house), have the plugin build
+it: a prop built this way costs about ten minutes of the session, so choose the one or two the deck returns to.
+`src/props.js` has an entry per prop, and a scene asks the kit for it by name: until the real one is installed it
+gets the scene's own version in blocks, so the deck never waits for a prop. Build, deliver
 and install it as section 3 of [the scroll skill](../scroll-3d-website/SKILL.md) says (the same tools in the same
 order: `apply_scene_ir` and `render_preview` while modelling, `deliver_package`, a look at the render it names,
 `install_into_project`), then give its entry the `asset` and `module` fields. Ask for the deck's own colours in its
@@ -300,15 +327,17 @@ The deck is done when `check_site` on the built folder reports, at both sizes:
 - nothing broken: no uncaught error, no console error, no failed request, no request to another host; every beat
   draws a picture; every beat has its words, and they are the page's own text;
 - nothing a viewer would notice: no beat that changes neither the words nor the picture; no scene in which nothing
-  moves while a beat plays; no words too faint against the picture under them; no line cut by the frame or that has
-  to be scrolled; no line of more than about 140 characters; no picture that is nearly one tone at the phone's size;
-  the right arrow advances; a beat's link opens that beat;
+  moves while a beat plays; no words too faint against the picture under them; no picture that is mostly empty; no
+  line cut by the frame or that has to be scrolled; no line of more than about 140 characters; no picture that is
+  nearly one tone at the phone's size; the right arrow advances; a beat's link opens that beat;
 - reduced motion shows every beat finished and standing still; a browser without WebGL shows the deck as an article,
   with one still per scene (the check writes them: use them);
 - in a deck about a project: no fact that disagrees with its source;
 - a time to the first picture, draw calls, triangles and bytes you can state and defend.
 
-The check finds a broken beat, not a dull one. Look at the sheets yourself for the three questions of step 2.
+The check finds a broken beat, not a dull one, and a clean check is not a good deck: the first deck made with this
+skill passed it and lost to a stock agent's on what its pictures said. Look at the sheets yourself for the three
+questions of step 2, the first above all.
 Between looks the page's own hook answers at once: `window.__story.go(id, beat)` shows a beat finished,
 `window.__story.play(id, beat)` plays it as a viewer sees it, `window.__story.cutAt(name, p, id, beat)` holds a cut
 or a travel at a point of its way, and `window.__story.info()` says where the deck is and what it draws.
@@ -318,6 +347,13 @@ or a travel at a point of its way, and `window.__story.info()` says where the de
 - **Symptom:** the deck is a handsome tour of 3D scenes and nobody can say what it argued. **Cause:** the scenes were
   built first and the words written to fit them. **Remedy:** the argument first: claims that follow from one another,
   a metaphor only where a claim needs one, a last picture that answers the first.
+- **Symptom:** the deck is tidy, its check is clean, and with the words covered nobody can say what a slide shows.
+  **Cause:** the pictures are unnamed blocks, slabs and dots standing for things only the caption names.
+  **Remedy:** put the name on the thing (the kit's `label`), show text as its real lines (`lines`), give each scene
+  one subject a viewer recognises, and colour it.
+- **Symptom:** the session's time goes on moving things out from under the words, and the frames end up mostly
+  floor. **Cause:** the set was cleared to make the words readable. **Remedy:** move the camera or choose the layout
+  whose words are on the other side; keep the subject at a third of the frame.
 - **Symptom:** every slide has a spinning object beside three bullet points. **Cause:** the 3D decorates the words
   instead of making their claim. **Remedy:** one claim a slide; either a plain statement over the world at rest, or
   a mechanism that behaves as the claim says (the table in step 1).

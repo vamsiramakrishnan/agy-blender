@@ -4,6 +4,39 @@ How a picture is made on this stage, part by part. The code below is the starter
 file named on its first line, and the repository's tests run those files in a browser against three 0.187.0. Read
 the part the step needs; the method is in [SKILL.md](SKILL.md).
 
+## What the starter gives you, without reading it
+
+The engine (`film.js`, `main.js`, `caption.js`, `print.js`, `cuts.js`, `style.css`) is plumbing: it runs the beats,
+the cuts and the travel, lays the page's words over the picture, prints the theme, and answers the check. You write
+the page's text, a world or a set, and the scenes. These two tables are the whole of what a scene builds with.
+
+The kit (`src/kit.js`; its comments say the rest):
+
+| for | piece | what it gives |
+|---|---|---|
+| colour that follows the theme | `kit.paint` | a material in a theme colour: `lit`, `shade`, `accent`, `accent-2`, `ink`, `muted`, `paper`, `paper-2` |
+| | `kit.glow` | a surface that gives light of a theme colour: a lamp strip, a screen, a lit edge |
+| names | `kit.label` | words on a part, in the deck's own type: a name plate, a tag, a number on a measure |
+| shapes | `kit.block` | a box with rounded edges, for a thing that was made |
+| | `kit.box`, `kit.cyl`, `kit.prism`, `kit.lathe`, `kit.plane` | a block of the set, a cylinder or cone, a roof or wedge, a turned shape, a flat ground or wall |
+| light | `kit.rig` | the theme's key light, fill, sky and air for a scene, with `rig.plain` (the ground), `rig.cover` (where the shadows are sharp) and `rig.haze` (thick air) |
+| the camera | `kit.view`, `kit.fit`, `kit.look`, `kit.move` | a view; the distance at which a subject fills the frame; standing the camera there; going between two views |
+| props | `kit.prop` | a prop built by the plugin, or its stand-in until it is installed |
+| numbers | `kit.ease`, `kit.rnd` | an eased 0 to 1; a seeded generator |
+| a film's own sets | `kit.mat`, `kit.spot`, `kit.gobo`, `kit.haze`, `kit.card`, `kit.figure`, `kit.windows` | literal colours, a light the set places, slats, a visible beam, type lit by the set, a person, far windows |
+
+The pieces in `src/mechanisms/`, each built once in the world and posed by a scene:
+
+| piece | made with | posed with |
+|---|---|---|
+| `lines` | `rows` (the strings), `width`, `rowHeight`, `gap`, `paint`, `ink`, `mark` | `grow`, `mark`, `shift`, `drop`; `at` says where a row is |
+| `field` | `count`, `seed`, `shape`, `paint`, `stagger`, `order` | `layout` (once, by name), then `show`, `morph`; `arrived` says how many are there |
+| `frame` | `size`, `thickness`, `paint` | `grow` |
+| `ruler` | `length`, `step`, `major`, `thickness`, `tick`, `paint` | `grow` |
+| `stack` | `parts`, `marked`, `size`, `gap`, `axis`, `paint`, `mark` | `grow` |
+| `bars` | `values`, `height`, `width`, `gap`, `depth`, `marked`, `paint`, `mark` | `grow` |
+| `streams` | a list of `speed`, `direction`, `length`, `across`, `count`, `size`, `streak`, `paint`, `at` | `flow` |
+
 ## A world and its scenes
 
 A deck's things stand in one world, which is built once. Each scene poses it.
@@ -176,11 +209,103 @@ const pour = Math.min(1, (ENTER * s.enter + BEATS[0].dur * s.p[0]) / (ENTER + 7.
   arriving scene names another cut.
 - `window.__story.cutAt('travel', p, id, beat)` holds a travel at a share `p` of its way, to look at it.
 
+## Things that say what they are
+
+A viewer reads a picture by the things in it. A box is a box until it carries its name, has the shape of the thing,
+or is the colour the deck gave that thing. Three pieces of the kit do this, and each follows the theme.
+
+- **`kit.label` puts words on a part.** A name plate on a machine, a tag on a drawer, the size on a measure. It is
+  set in the page's own faces, so the picture and the slide speak in one type. It is not lit and casts no shadow:
+  it is a mark on the picture. The cloud deck's measures say their size with it, and the label comes in as the last
+  of the measure is drawn:
+
+```js
+// from starter/src/worlds/sky.js
+const label = kit.label(text, { height }), grow = measure.grow;
+label.rotation.y = turn;
+measure.mesh.add(label);
+```
+
+  A world that has labels waits for their faces before its first picture:
+
+```js
+// from starter/src/worlds/sky.js
+await kit.faces(); // the labels' type has arrived before the first picture is drawn
+```
+
+- **Under a print made of cells small type is lost**, as a thin line is. A capital has to be about ten cells high
+  to be read: 60 px in `halftone` and 100 px in `glyph` on a wide frame. Give a label room to be large, and make it
+  larger in those themes as the mechanisms make their lines thicker:
+
+```js
+// from starter/src/worlds/sky.js
+label.scale.setScalar(big);
+```
+
+- **`kit.block` is a box with rounded edges.** Every edge catches a line of light, which is what tells a thing that
+  was made (a case, a drawer, a key, a card) from a block of the set.
+- **`kit.glow` is a surface that gives light**: a lamp strip, a screen, an indicator, a lit edge. It is its colour
+  whatever shadow falls on it, so it marks what is live, selected or switched on. In `examples/drawers/` a lamp
+  strip over a cabinet of a thousand drawers lights the stretch still in play:
+
+```js
+// from examples/drawers/src/worlds/room.js
+const rail = kit.block(W, 0.09, 0.03, kit.paint('shade'), 0, LAMP[0], LAMP[1] + 0.012, { bevel: 0.012 });
+const lamp = kit.block(W, 0.12, 0.05, kit.glow('accent'), 0, LAMP[0], LAMP[1] + 0.025, { bevel: 0.02 });
+```
+
+- **A label on a plate, a label in a colour.** The same example names the ends of its cabinet, counts what is left
+  in the accent, tags the drawers it opens on plates of the lit colour, and sets the found name large on the
+  accent, in the deck's display face:
+
+```js
+// from examples/drawers/src/worlds/room.js
+const ends = [kit.label('A', big), kit.label('Z', big)];
+const counts = [DRAWERS, ...LOOKS.slice(0, -1).map(left)].map((n) => kit.label(String(n), { ...big, ink: 'accent' }));
+const names = LOOKS.map((look) => kit.label(nameOf(look.at), { height: 0.024, ground: 'lit' }));
+const found = kit.label(nameOf(WANTED), { height: 1, weight: 700, pad: 0.24, face: 'display', ground: 'accent' });
+```
+
+- **Name the thing once, where the eye already is.** A label on the subject, not a legend in a corner. Three or
+  four labels in a frame are read; twenty are a texture.
+
 ## Mechanisms
 
 A mechanism turns a kind of claim into a thing in space. Each is a file in `src/mechanisms/`, is built once in the
 world, and is posed with a number, so it plays, holds and goes back with no code of its own. Each draws in theme
 colours and costs one or two draw calls whatever its count.
+
+### lines: a page of text or code
+
+What a log, a file, a list or a prompt is made of: rows of real text a viewer can read, set in the theme's mono
+face. A talk about software is about lines far more often than about quantities.
+
+```js
+// from starter/src/mechanisms/lines.js
+export function lines(kit, { rows, width = 3, rowHeight = 0.2, gap = 0.06, paint = 'lit', ink = null, mark = 'accent' } = {}) {
+```
+
+  In `examples/drawers/` the looks of a search are written down as they are made, two pages of five rows, and the
+  newest is marked:
+
+```js
+// from examples/drawers/src/worlds/room.js
+const pages = [texts.slice(0, SPLIT), texts.slice(SPLIT)].map((rows) => lines(kit, { rows, width: PAGE[0], rowHeight: PAGE[1], gap: PAGE[2] }));
+```
+
+```js
+// from examples/drawers/src/worlds/room.js
+page.grow(clamp01((shown - k * SPLIT) / page.rows));
+page.mark(newest >= k * SPLIT && newest < k * SPLIT + page.rows ? [newest - k * SPLIT] : []);
+```
+
+- `grow` brings the rows in one after another; `mark` turns some of them to the accent (the line that matters);
+  `shift` moves every row from an index down by a number of rows (something was put in above them); `drop` lets
+  some fall away (what a truncation loses). Each takes 0 to 1 from the state, and one does not undo another.
+- **Write the rows the claim is about.** The actual log line, the actual function signature, short enough to read
+  at the frame's size: a row holds about forty characters.
+- **Let the claim act on the lines.** A pointer that stays at row 12 while the rows move under it shows what a line
+  number is worth; rows that fall away with the one marked row among them show what a cut loses.
 
 ### frame: a volume or an extent
 
@@ -302,10 +427,12 @@ w.drop.position.set(w.MARK.x, w.MARK.y + 0.1 - fallen, w.MARK.z - 0.012);
   label above the words. A speaker's note is an `aside` with `data-notes` inside the beat, and is never on the slide.
 - **The layout decides where the picture has to be quiet.** `statement` and `title` take the lower left, `left` and
   `right` a column, `number` the lower left with a figure, `end` the middle. Keep the subject out of that part.
-- **`check_site` measures every line against the picture under it** and names a line that is too faint. Move the
-  camera first. Where the picture has to be busy under the words, `class="scrim"` on the scene's section sets a
-  label of the page's colour under them. A theme whose picture can be as dark as its type (`poster`, `halftone`,
-  `glyph`) sets that label under every scene's words by itself.
+- **`check_site` measures every line against the picture under it** and names a line that is too faint. It also
+  names a frame that is mostly empty, so do not answer the first by clearing the set: move the camera, or choose
+  the layout whose words are on the other side. Where the picture has to lie under the words, `class="scrim"` on
+  the scene's section sets a label of the page's colour under them: the last resort, because it covers picture. A
+  theme whose picture can be as dark as its type (`poster`, `halftone`, `glyph`) sets that label under every
+  scene's words by itself.
 
 ## A film: one light, a print, type in the set
 

@@ -1,7 +1,7 @@
 """The story-slides skill says true things about its starter.
 
 The staging guide (``skills/story-slides-3d/staging.md``) teaches by quoting the starter: every fenced ``js`` block in
-it starts with ``// from starter/<path>`` (or ``// from examples/film/<path>``) and holds lines of that file. The
+it starts with ``// from starter/<path>`` (or ``// from examples/<name>/<path>``) and holds lines of that file. The
 starter's own tests run those files in a browser, so code in the guide is code that ran; this test keeps the two from
 drifting apart, and holds the names the skill's tables give (themes, layouts, mechanisms, cuts, fields of the state)
 to the starter's source. No browser is needed.
@@ -17,7 +17,7 @@ from antigravity3d.plugin_install import bundle_dir
 SKILL = bundle_dir() / "skills" / "story-slides-3d"
 STARTER = SKILL / "starter"
 _BLOCK = re.compile(r"```(\w*)\n(.*?)```", re.S)
-_FROM = re.compile(r"// from ((?:starter|examples/film)/[\w./-]+)")
+_FROM = re.compile(r"// from ((?:starter|examples/film|examples/drawers)/[\w./-]+)")
 
 
 def _blocks(doc: str) -> list[tuple[str, list[str]]]:
@@ -78,7 +78,7 @@ def test_the_themes_layouts_mechanisms_and_cuts_the_skill_names_are_the_starters
     named = sorted(set(re.findall(r"`([a-z]+)`", " ".join(line.split("|")[3] for line in skill.splitlines()
                                                           if line.count("|") == 4 and "| show it as |" not in line and "---" not in line
                                                           and line.strip().startswith("| a ")))))
-    assert set(named) <= set(files) and {"field", "stack", "ruler", "frame", "streams", "bars"} <= set(files), (named, files)
+    assert set(named) <= set(files) and {"lines", "field", "stack", "ruler", "frame", "streams", "bars"} <= set(files), (named, files)
     assert "five themes" in skill and "seven layouts" in skill and "five cuts" in skill
 
 
@@ -99,8 +99,10 @@ def test_the_starter_and_the_film_example_hold_the_files_the_skill_and_the_guide
     assert list((STARTER / "src" / "worlds").glob("*.js")) and list((STARTER / "src" / "scenes").glob("*.js"))
     film = SKILL / "examples" / "film"
     assert (film / "index.html").is_file() and list(film.rglob("scenes/*.js")), "the film example is whole"
+    drawers = SKILL / "examples" / "drawers"
+    assert (drawers / "index.html").is_file() and (drawers / "facts.json").is_file() and list(drawers.rglob("scenes/*.js")), "the drawers example is whole"
     kit = (STARTER / "src" / "kit.js").read_text(encoding="utf-8")
-    for name in ("mat", "paint", "rig", "spot", "gobo", "haze", "card", "figure", "prop", "fit", "ease", "rnd"):
+    for name in ("mat", "paint", "glow", "label", "block", "rig", "spot", "gobo", "haze", "card", "figure", "prop", "fit", "ease", "rnd"):
         assert re.search(rf"export (?:async )?function {name}\(", kit) or re.search(rf"export const {name}\b", kit), f"the kit has no {name}"
 
 
@@ -119,3 +121,31 @@ def test_the_stage_and_the_page_have_one_palette() -> None:
         built_in = dict(re.findall(r"'?([a-z0-9-]+)'?: '(#[0-9a-f]{6})'", line))
         on_page = {t: re.search(rf"(?m)^\s*--{re.escape(t)}: (#[0-9a-f]{{6}});", blocks[name]).group(1) for t in tokens}
         assert built_in == on_page, f"theme {name}: theme.js has {built_in}, theme.css has {on_page}"
+
+
+def _kit_exports() -> set[str]:
+    kit = (STARTER / "src" / "kit.js").read_text(encoding="utf-8")
+    return set(re.findall(r"(?m)^export (?:async )?function (\w+)\(", kit)) | set(re.findall(r"(?m)^export const (\w+)\b", kit))
+
+
+def test_every_piece_of_the_kit_the_skill_and_the_guide_name_exists() -> None:
+    """The skill tells an agent not to read the engine and to build from the guide's two tables, so a name in them
+    that the kit does not have sends the agent to a function that is not there."""
+    have = _kit_exports()
+    for doc in ("SKILL.md", "staging.md"):
+        named = set(re.findall(r"\bkit\.(?!js\b)([a-z][A-Za-z]*)\b", (SKILL / doc).read_text(encoding="utf-8")))  # not the file kit.js
+        assert named <= have, f"{doc} names kit pieces that kit.js does not export: {sorted(named - have)}"
+
+
+def test_the_guides_table_of_mechanisms_is_the_files_and_their_poses() -> None:
+    """One row a file of src/mechanisms, and every pose the row names is a member the file's object has."""
+    guide = (SKILL / "staging.md").read_text(encoding="utf-8")
+    rows = [line.split("|") for line in guide.splitlines() if line.startswith("| `") and line.count("|") == 4]
+    table = {re.findall(r"`(\w+)`", r[1])[0]: re.findall(r"`(\w+)`", r[3]) for r in rows
+             if (STARTER / "src" / "mechanisms" / (re.findall(r"`(\w+)`", r[1])[0] + ".js")).is_file()}
+    files = sorted(p.stem for p in (STARTER / "src" / "mechanisms").glob("*.js"))
+    assert sorted(table) == files, (sorted(table), files)
+    for name, poses in table.items():
+        source = (STARTER / "src" / "mechanisms" / f"{name}.js").read_text(encoding="utf-8")
+        missing = [pose for pose in poses if not re.search(rf"(?m)^\s+{pose}\(|^\s+{pose}: |\b{pose}\(t, amount", source)]
+        assert poses and not missing, f"{name}.js has no {missing}"
