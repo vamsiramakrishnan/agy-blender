@@ -17,12 +17,16 @@ const ease = (u) => u * u * (3 - 2 * u);
 // large as the row allows, and smaller when the longest row would not fit the width: keep rows short.
 export function lines(kit, { rows, width = 3, rowHeight = 0.2, gap = 0.06, paint = 'lit', ink = null, mark = 'accent' } = {}) {
   const n = rows.length, pitch = rowHeight + gap, deep = rowHeight * 0.3;
+  // Room for one row at least, as bars.js keeps room for a bar: with no rows (the second page of a list still short
+  // enough for one) the page is built and posed like any other and draws nothing, where a throw fails its world.
+  const room = Math.max(n, 1);
   const slab = kit.block(width, rowHeight, deep, null, 0, 0, 0, { bevel: deep * 0.3 }).geometry;
-  const slabs = new THREE.InstancedMesh(slab, new THREE.MeshStandardMaterial({ metalness: 0 }), n);
-  const type = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), kit.typeRows(rows, { aspect: width / rowHeight }).material, n);
-  const band = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
+  const slabs = new THREE.InstancedMesh(slab, new THREE.MeshStandardMaterial({ metalness: 0 }), room);
+  const type = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), kit.typeRows(n ? rows : [''], { aspect: width / rowHeight }).material, room);
+  const band = new THREE.InstancedBufferAttribute(new Float32Array(room * 3), 3);
   for (let i = 0; i < n; i++) band.setXYZ(i, (n - 1 - i) / n, 1 / n, 1);
   type.geometry.setAttribute('band', band);
+  slabs.count = type.count = n;
   slabs.castShadow = slabs.receiveShadow = true;
   slabs.frustumCulled = type.frustumCulled = false;
   const group = new THREE.Group().add(slabs, type);
@@ -31,7 +35,7 @@ export function lines(kit, { rows, width = 3, rowHeight = 0.2, gap = 0.06, paint
   const grown = new Float32Array(n).fill(1), marked = new Float32Array(n), dropped = new Float32Array(n), moved = { from: n, by: 0 };
   const m = new THREE.Matrix4(), p = new THREE.Vector3(), s = new THREE.Vector3(), q = new THREE.Quaternion(), a = new THREE.Color(), b = new THREE.Color();
   // a row's middle: its place in the page, lower by what was inserted above it and by how far it has fallen
-  const yOf = (i) => -(i + (i >= moved.from ? moved.by : 0)) * pitch - rowHeight / 2 - dropped[i] * dropped[i] * 5 * pitch;
+  const yOf = (i) => -(i + (i >= moved.from ? moved.by : 0)) * pitch - rowHeight / 2 - (dropped[i] ?? 0) ** 2 * 5 * pitch;
   function lay() {
     const { colours, roughness } = kit.currentTheme(), plain = ink ?? kit.legible(paint), over = kit.legible(mark);
     slabs.material.roughness = roughness;
@@ -45,8 +49,10 @@ export function lines(kit, { rows, width = 3, rowHeight = 0.2, gap = 0.06, paint
       type.setColorAt(i, a.set(colours[marked[i] > 0.5 ? over : plain]));
       band.setZ(i, ease(clamp01(g * 2 - 1)) * (1 - gone) * (1 - gone));
     }
-    slabs.instanceMatrix.needsUpdate = type.instanceMatrix.needsUpdate = slabs.instanceColor.needsUpdate = type.instanceColor.needsUpdate = band.needsUpdate = true;
+    for (const data of [slabs.instanceMatrix, type.instanceMatrix, slabs.instanceColor, type.instanceColor, band]) if (data) data.needsUpdate = true; // (no rows: no colours)
   }
+  // mark and drop each say all of their rows at once: these rows x of the way, and every other row not at all
+  const only = (state, indices, x) => { state.fill(0); for (const i of indices) state[i] = clamp01(x); lay(); };
 
   const self = {
     group, rows: n, pitch,
@@ -59,22 +65,14 @@ export function lines(kit, { rows, width = 3, rowHeight = 0.2, gap = 0.06, paint
       return self.shown;
     },
     // These rows (indices) turn to the mark colour, 0..1 of the way; every other row is plain.
-    mark(indices, x = 1) {
-      marked.fill(0);
-      for (const i of indices) marked[i] = clamp01(x);
-      lay();
-    },
+    mark: (indices, x = 1) => only(marked, indices, x),
     // The rows from index `from` on move down by `by` rows, 0..1 of the way: something was inserted above them.
     shift(from, by, x = 1) {
       moved.from = from; moved.by = by * ease(clamp01(x));
       lay();
     },
     // These rows fall away and fade, 0..1 of the way: a truncation, a deletion.
-    drop(indices, x = 1) {
-      dropped.fill(0);
-      for (const i of indices) dropped[i] = clamp01(x);
-      lay();
-    },
+    drop: (indices, x = 1) => only(dropped, indices, x),
     // Every row there, plain, in its place: what a world's rest() calls.
     rest() {
       grown.fill(1); marked.fill(0); dropped.fill(0); moved.from = n; moved.by = 0; self.shown = n;

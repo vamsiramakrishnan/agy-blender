@@ -590,7 +590,7 @@ export default {
       for (const x of [x0, x1]) for (const y of [y0, y1]) for (const z of [z0, z1]) seen.expandByPoint(o.localToWorld(corner.set(x, y, z)).project(camera));
       return [(seen.min.x + 1) / 2, (1 - seen.max.y) / 2, (seen.max.x + 1) / 2, (1 - seen.min.y) / 2];
     };
-    (window.__lab ??= {}).k = { kit, place, plain, plate, title, two, lit, block, slab, glow, hot, strip, page };
+    (window.__lab ??= {}).k = { kit, lines, scene, place, plain, plate, title, two, lit, block, slab, glow, hot, strip, page };
     return { scene, camera, update() { camera.position.set(0, 2.7, 9.5); camera.lookAt(0, 2.7, 0); rig.cover(0, 2, 0, 7); } };
   },
 };
@@ -1235,6 +1235,28 @@ def test_the_poses_of_lines_are_absolute_and_its_rows_follow_the_theme(browser, 
         for k, slot in enumerate(slots):
             part, paint = _cut(frame, slot, -3), "accent" if k == 2 else "lit"
             assert _is(part, colours[paint], 4) > 0.5 and _is(part, _reads_on(colours, paint), 4) > 0.005, (k, paint)
+        assert p.messages == [], p.messages
+    finally:
+        p.close()
+
+
+@pytest.mark.browser
+def test_a_page_of_no_lines_is_built_and_posed_like_any_other_and_draws_nothing(browser, lab) -> None:
+    p = Page(browser, lab)
+    try:
+        p.open()
+        before = _go(p, "k", 0)[0]
+        # A list that grows is given what it has so far, and a list laid out over two pages (as the drawers
+        # example lays out its looks) has nothing for its second page while it is short. Such a page is a page:
+        # if making it threw, the world that makes it would fail and the deck would fall back to its article.
+        got = _lab(p, """(({ kit, lines, scene }) => { const page = lines(kit, { rows: [] }); scene.add(page.group);
+          const shown = [page.grow(0), page.grow(0.5), page.grow(1)];
+          page.mark([0]); page.shift(0, 2, 0.5); page.drop([0], 0.5); page.rest();
+          return { rows: page.rows, shown, draws: page.group.children.map((mesh) => mesh.count), at: page.at(0).toArray() }; })(lab.k)""")
+        assert (got["rows"], got["shown"], got["draws"]) == (0, [0, 0, 0], [0, 0]), got
+        assert got["at"][:2] == pytest.approx([1.5, -0.1]), got  # where its first row would be: a pointer has a place to wait
+        assert _same(_go(p, "k", 0)[0], before)
+        assert _theme(p, "ink")["theme"] == "ink"  # and it takes a change of theme as any page does
         assert p.messages == [], p.messages
     finally:
         p.close()
