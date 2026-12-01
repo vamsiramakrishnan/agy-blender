@@ -990,8 +990,8 @@ def _management(host: StudioHost) -> dict[str, tuple[Any, str]]:
                                                  "absolute or relative to the workspace, or a localhost URL of a running server")],
         ctx: Context,
         sources: Annotated[str, Field(description="Folder that data-src paths are relative to (the project the site is about); "
-                                                  "default: the site folder, where a file this folder lacks is also "
-                                                  "looked for")] = "",
+                                                  "default: the site's own files, where a file this folder lacks "
+                                                  "is also looked for")] = "",
         steps: Annotated[int, Field(description="Scroll positions photographed, evenly from top to bottom (2 to 25)")] = 9,
         sizes: Annotated[str, Field(description="desktop (1440 x 900), phone (390 x 844), or both, comma-separated")] = "desktop,phone",
         other_hosts: Annotated[str, Field(description="block (default): requests to other hosts are listed, not made; "

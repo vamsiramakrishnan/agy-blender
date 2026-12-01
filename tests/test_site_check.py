@@ -321,6 +321,112 @@ def run(target: Path, tmp_path: Path, **kw) -> sc.SiteReport:
     return sc.check_site(str(target), out_dir=tmp_path / "out", **kw)
 
 
+def test_a_sources_folder_that_is_not_there_is_said_and_no_fact_passes(tmp_path):
+    """Once the site's own files were looked in too, a mistyped sources folder read "all match": every fact was found
+    in the site, and nothing said that the project it was to be held to had never been opened."""
+    built, typo = tmp_path / "project" / "site", tmp_path / "projct"
+    built.mkdir(parents=True)
+    (built / "index.html").write_text("<!doctype html><title>Numbers</title><p>20,001</p>")
+    (built / "facts.json").write_text(json.dumps({"lines": 20001}))
+    assert sc.fact_file("facts.json#/lines", typo, built) == (
+        None, "", f'data-src="facts.json#/lines" cannot be checked: the sources folder {typo} does not exist')
+    facts = sc.judge_facts({"sourced": [{"src": "facts.json#/lines", "text": "20,001", "sel": "span#lines"}]}, typo, built)
+    assert (facts["shipped"], len(facts["mismatches"])) == (0, 1)
+    # and the check itself refuses the folder before it opens the site or clears the last check's pictures
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "sheet_desktop.jpg").write_bytes(b"the last check's sheet")
+    with pytest.raises(ValueError, match="the sources folder .*projct does not exist"):
+        sc.check_site(str(built), sources=str(typo), out_dir=out)
+    assert (out / "sheet_desktop.jpg").read_bytes() == b"the last check's sheet"
+    (tmp_path / "a_file").write_text("not a folder")
+    with pytest.raises(ValueError, match="does not exist"):
+        sc.check_site(str(built), sources=str(tmp_path / "a_file"), out_dir=out)
+
+
+def test_a_data_src_no_system_can_open_is_one_broken_fact_and_the_answer_is_kept(tmp_path):
+    """A data-src with a null character in it, or a name longer than a file's name may be, raised out of the facts
+    after every visit had been made: the whole answer was lost to one attribute."""
+    built = tmp_path / "site"
+    built.mkdir()
+    (built / "facts.json").write_text(json.dumps({"lines": 20001}))
+    for src in ("a%00b.json#/x", "x" * 300 + ".json#/x"):
+        assert sc.fact_file(src, built, built) == (None, "", f'data-src="{src}" names no file this system can open'), src
+    raw = {"sourced": [{"src": "a%00b.json#/x", "text": "1", "sel": "span#null"},
+                       {"src": "x" * 300 + ".json#/x", "text": "2", "sel": "span#long"},
+                       {"src": "facts.json#/lines", "text": "20,001", "sel": "span#lines"}]}
+    facts = sc.judge_facts(raw, built, built)
+    assert facts["checked"] == 3 and [m.split(":")[0] for m in facts["mismatches"]] == ["Fact span#null", "Fact span#long"]
+
+
+def test_a_site_checked_by_its_url_is_asked_for_its_own_fact_files(tmp_path):
+    """A deck served by a dev server has no folder to look in. Its own facts.json, which a built folder's check finds
+    on disk, was not found, and every fact read "there is no facts.json in <project>"."""
+    project, built = tmp_path / "project", tmp_path / "served"
+    project.mkdir()
+    (built / "data").mkdir(parents=True)
+    (built / "index.html").write_text("<!doctype html><title>Numbers</title>")
+    (built / "facts.json").write_text(json.dumps({"lines": 20001, "ratio": 570}))
+    (built / "data" / "runs.json").write_text(json.dumps({"runs": 12}))
+    (built / "README.md").write_text("the site's copy\n")
+    (project / "README.md").write_text("Capture once,\nretrieve the line that matters.\n")
+    (tmp_path / "secret.json").write_text(json.dumps({"x": 1}))
+    raw = {"sourced": [{"src": "facts.json#/lines", "text": "20,001", "sel": "span#lines"},
+                       {"src": "facts.json#/ratio", "text": "571", "sel": "span#wrong"},
+                       {"src": "data/runs.json#/runs", "text": "12", "sel": "span#runs"},
+                       {"src": "README.md", "text": "Capture once, retrieve the line that matters.", "sel": "span#readme"},
+                       {"src": "gone.json#/x", "text": "1", "sel": "span#gone"},
+                       {"src": "../secret.json#/x", "text": "1", "sel": "span#out"},
+                       {"src": "http://127.0.0.1:9/facts.json#/lines", "text": "1", "sel": "span#url"}],
+           "code": [], "texts": []}
+    srv = sc._SiteServer(built)
+    try:
+        own = tmp_path / "own"
+        own.mkdir()
+        # the files the project lacks are asked of the site by the same path; the one the project holds is not, and
+        # nothing is asked outside the page's folder or of another address
+        assert sc.fetch_fact_files(raw, project, srv.url, own) == 2
+        assert sorted(p.relative_to(own).as_posix() for p in own.rglob("*") if p.is_file()) == ["data/runs.json", "facts.json"]
+        facts = sc.judge_facts(raw, project, own)
+        assert (facts["checked"], facts["shipped"], facts["shipped_only"], facts["shipped_files"]) == (
+            7, 3, 3, ["facts.json", "data/runs.json"])
+        assert [m.split(":")[0] for m in facts["mismatches"]] == ["Fact span#wrong", "Fact span#gone", "Fact span#out", "Fact span#url"]
+        # with no sources folder the site's own files are all there is, as for a built folder
+        alone = tmp_path / "alone"
+        alone.mkdir()
+        assert sc.fetch_fact_files(raw, None, srv.url, alone) == 3
+        assert (alone / "README.md").read_text() == "the site's copy\n"
+    finally:
+        srv.close()
+
+    # a dev server answers a path it does not have with its page: that page is not the file
+    import http.server
+    import threading
+
+    class Fallback(http.server.BaseHTTPRequestHandler):
+        def do_GET(self) -> None:  # the method name http.server dispatches a GET to
+            body = b"<!doctype html><title>the app</title>"
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args) -> None:
+            pass
+
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Fallback)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        spa = tmp_path / "spa"
+        spa.mkdir()
+        assert sc.fetch_fact_files(raw, project, f"http://127.0.0.1:{httpd.server_address[1]}/", spa) == 0
+        assert not list(spa.rglob("*"))
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+
 @pytest.mark.browser
 def test_the_scene_cost_is_counted_exactly_on_a_page_whose_counts_are_known(tmp_path):
     r = run(site(tmp_path, "known_counts"), tmp_path)
@@ -511,6 +617,40 @@ def test_a_facts_file_built_into_the_site_is_checked_where_the_project_has_none(
     assert (f"- Facts: 5 elements name a source (data-src) against {project}; 2 do not match it (listed above). 3 of "
             "them are held to a file that ships with the site (facts.json, which is not in that folder): what it holds "
             "is the site's own, and was not checked against the project the site is about.") in r.text()
+
+
+@pytest.mark.browser
+def test_a_deck_checked_by_its_url_has_its_own_facts_file_read_from_the_site(tmp_path):
+    """The same deck as the test above, checked as a dev server serves it: by URL, where there is no folder."""
+    project, built = tmp_path / "project", tmp_path / "served"
+    project.mkdir()
+    built.mkdir()
+    (built / "facts.json").write_text(json.dumps({"lines": 20001, "ratio": 570}))
+    (project / "README.md").write_text("Capture once,\nretrieve the line that matters.\n")
+    (built / "index.html").write_text(
+        '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Numbers</title></head><body>'
+        '<h1>One failing test</h1>'
+        '<p>It dumps <span id="lines" data-src="facts.json#/lines">20,001</span> lines.</p>'
+        '<p><span id="wrong" data-src="facts.json#/ratio">571</span> times smaller.</p>'
+        '<blockquote id="readme" data-src="README.md">Capture once, retrieve the line that matters.</blockquote>'
+        '</body></html>')
+    srv = sc._SiteServer(built)
+    try:
+        r = sc.check_site(srv.url, out_dir=tmp_path / "out", steps=2, sizes=("desktop",), variants=(), sources=str(project))
+        f = r.facts
+        assert (f["checked"], f["shipped"], f["shipped_only"], f["shipped_files"]) == (3, 2, 2, ["facts.json"]), f
+        assert f["mismatches"] == ["Fact span#wrong: the page shows '571' where facts.json#/ratio holds '570'."]
+        assert (f"- Facts: 3 elements name a source (data-src) against {project}; 1 does not match it (listed above). 2 of "
+                "them are held to a file that ships with the site (facts.json, which is not in that folder)") in r.text()
+        # with no sources folder the site's own files are what the facts are held to, and no folder is named
+        r = sc.check_site(srv.url, out_dir=tmp_path / "out2", steps=2, sizes=("desktop",), variants=())
+        assert r.facts["mismatches"] == [
+            "Fact span#wrong: the page shows '571' where facts.json#/ratio holds '570'.",
+            f'Fact blockquote#readme: data-src="README.md": there is no README.md in the site at {srv.url}.']
+        assert "- Facts: 3 elements name a source (data-src); 2 do not match it (listed above). 2 of them are held to" in r.text()
+        assert "agy3d-site-files-" not in r.text()
+    finally:
+        srv.close()
 
 
 @pytest.mark.browser

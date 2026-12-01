@@ -79,7 +79,7 @@ from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
-from urllib.parse import unquote, urlsplit
+from urllib.parse import quote, unquote, urljoin, urlsplit
 
 import numpy as np
 
@@ -2882,19 +2882,83 @@ def fact_file(src: str, sources: Path | None, site: Path | None = None) -> tuple
     path = src.partition("#")[0]
     if re.match(r"^[a-z][a-z0-9+.-]*:", path, re.I) or path.startswith("/") or not path:
         return None, "", f"data-src=\"{src}\" names no file inside the sources folder (give a path relative to it)"
-    root = sources.resolve()
-    f = (root / unquote(path)).resolve()
-    if not f.is_relative_to(root):
-        return None, "", f"data-src=\"{src}\" points outside the sources folder"
-    own = site.resolve() if site is not None else None
-    if f.is_file():
-        return f, "site" if own is not None and f.is_relative_to(own) else "sources", ""
-    if own is not None and own != root:
-        g = (own / unquote(path)).resolve()
-        if g.is_file() and g.is_relative_to(own):
-            return g, "site only", ""
-        return None, "", f"data-src=\"{src}\": there is no {path} in {sources}, nor in the site's folder"
-    return None, "", f"data-src=\"{src}\": there is no {path} in {sources}"
+    try:
+        root = sources.resolve()
+        # a sources folder that is not there holds no file, and the site's own copy must not stand in for it: a
+        # mistyped folder would then read "all match" for facts that were never held to the project
+        if not root.is_dir():
+            return None, "", f"data-src=\"{src}\" cannot be checked: the sources folder {sources} does not exist"
+        f = (root / unquote(path)).resolve()
+        if not f.is_relative_to(root):
+            return None, "", f"data-src=\"{src}\" points outside the sources folder"
+        own = site.resolve() if site is not None else None
+        if f.is_file():
+            return f, "site" if own is not None and f.is_relative_to(own) else "sources", ""
+        if own is not None and own != root:
+            g = (own / unquote(path)).resolve()
+            if g.is_file() and g.is_relative_to(own):
+                return g, "site only", ""
+            return None, "", f"data-src=\"{src}\": there is no {path} in {sources}, nor in the site's folder"
+        return None, "", f"data-src=\"{src}\": there is no {path} in {sources}"
+    except (OSError, ValueError):
+        # a null character, a name longer than a name may be: this fact's fault, named with the others. Raised from
+        # here it cost the whole answer, after every visit had been made
+        return None, "", f"data-src=\"{src}\" names no file this system can open"
+
+
+#: A site checked by its URL is asked for at most this many of the files its facts name, none larger than this.
+FACT_FILES_BY_URL = 20
+FACT_FILE_BYTES = 5_000_000
+
+
+def fetch_fact_files(raw: dict | None, sources: Path | None, page_url: str, into: Path) -> int:
+    """For a site checked by its URL: the site's own copies of the files its facts name, written under ``into``, which
+    then stands for the site's folder (``fact_file``'s ``site``). Each ``data-src`` file the sources folder does not
+    hold is asked of the site by the same path, relative to the page. Returns how many were written.
+
+    A built folder's own files are found on disk (``fact_file``); a site served by a dev server has no folder, and
+    every fact of its own facts.json read "there is no facts.json in <project>", the answer the folder form stopped
+    giving in round nine.
+
+    Only the page's own address is asked, and that is this machine (``_resolve_target``); a redirect is not followed,
+    so no answer comes from another host. A dev server answers a path it does not have with its page, so HTML that
+    was not asked for by name is not taken for the file."""
+    import urllib.request
+
+    class Stay(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *args, **kwargs):
+            return None  # the redirect then surfaces as an HTTPError: the file is not at this address
+
+    opener = urllib.request.build_opener(Stay, urllib.request.ProxyHandler({}))  # this machine is never behind a proxy
+    root, held = into.resolve(), sources.resolve() if sources is not None else None
+    asked: set[str] = set()
+    written = 0
+    for el in (raw or {}).get("sourced", []):
+        path = el["src"].partition("#")[0]
+        if path in asked or len(asked) >= FACT_FILES_BY_URL:
+            continue
+        asked.add(path)
+        if re.match(r"^[a-z][a-z0-9+.-]*:", path, re.I) or path.startswith("/") or not path:
+            continue
+        try:
+            rel = unquote(path)
+            f = (root / rel).resolve()
+            if f == root or not f.is_relative_to(root):
+                continue
+            if held is not None and (held / rel).is_file():
+                continue  # the project holds it, and that is the file the fact is held to
+            with opener.open(urljoin(page_url, quote(rel)), timeout=5) as answer:
+                if answer.headers.get_content_type() == "text/html" and f.suffix.lower() not in (".html", ".htm"):
+                    continue
+                data = answer.read(FACT_FILE_BYTES + 1)
+            if len(data) > FACT_FILE_BYTES:
+                continue
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_bytes(data)
+            written += 1
+        except (OSError, ValueError):  # not served (urllib's errors are OSErrors), or no path this system can take
+            continue
+    return written
 
 
 def check_fact(src: str, shown: str, sources: Path | None, site: Path | None = None) -> str | None:
@@ -4194,8 +4258,9 @@ async def acheck_site(target: str, *, sources: str | Path | None = None, steps: 
                       other_hosts: str = "block", budget_s: float = ANSWER_S, exe: str | None = None) -> SiteReport:
     """Check a built site; see the module docstring.
 
-    ``sources``: the folder ``data-src`` paths resolve against (default: the site folder; a file it does not hold is
-    looked for in the site folder, ``fact_file``). ``sizes``: of ``SIZES``.
+    ``sources``: the folder ``data-src`` paths resolve against (default: the site's own files; a file it does not hold
+    is looked for among them: in the site folder, ``fact_file``, or by asking a site checked by its URL,
+    ``fetch_fact_files``). ``sizes``: of ``SIZES``.
     ``variants``: the extra visits, 'reduced' (reduce motion set) and 'nowebgl'. ``other_hosts``: 'block' (default:
     requests to other hosts are recorded and not made, so the check sees the page as a visitor does when they are
     unreachable, and no answer depends on this machine's network) or 'try'."""
@@ -4215,6 +4280,11 @@ async def acheck_site(target: str, *, sources: str | Path | None = None, steps: 
     clock = _Clock(t_start, budget_s)
     steps = max(2, min(int(steps), 25))
     folder, url = _resolve_target(str(target))
+    src_dir = Path(sources).expanduser().resolve() if sources else folder
+    if sources and not src_dir.is_dir():
+        raise ValueError(f"the sources folder {src_dir} does not exist. data-src paths are read relative to it: give the "
+                         f"folder of the project the site is about, or leave sources out to hold the site's facts to "
+                         f"its own files.")
     out = Path(out_dir).resolve() if out_dir else out_dir_for(Path.cwd(), str(folder or url))
     if folder is not None and out.is_relative_to(folder.resolve()):
         raise ValueError(f"the pictures would go into {out}, inside the site, where the next check would weigh them and "
@@ -4224,7 +4294,6 @@ async def acheck_site(target: str, *, sources: str | Path | None = None, steps: 
         old.unlink()
     with contextlib.suppress(OSError):
         (out / "stills").rmdir()  # a still from an earlier check would pass for one of this page's
-    src_dir = Path(sources).expanduser().resolve() if sources else folder
     rep = SiteReport(str(target), out, steps=steps, budget_s=budget_s)
     rep.facts["other_hosts_mode"] = other_hosts
 
@@ -4385,7 +4454,20 @@ async def acheck_site(target: str, *, sources: str | Path | None = None, steps: 
             contact_sheet(frames, sheet, 480 if name == "desktop" else 200, 3 if name == "desktop" else min(len(frames), 5))
             rep.sheets[name] = str(sheet)
     d = rep.visits.get("desktop")
-    rep.facts.update(judge_facts(d.facts_raw if d else None, src_dir, folder))
+    raw = d.facts_raw if d else None
+    if folder is None and raw:
+        # a site checked by its URL has no folder to look in: it is asked for its own copies of the files its facts
+        # name, and they are held as a built folder's are
+        with tempfile.TemporaryDirectory(prefix="agy3d-site-files-") as held:
+            own_files = Path(held)
+            await asyncio.to_thread(fetch_fact_files, raw, src_dir, page_url, own_files)
+            facts = judge_facts(raw, src_dir or own_files, own_files)
+        if src_dir is None:  # no sources folder: the facts were held to the site's own files, which have no folder
+            facts["sources"] = ""
+            facts["mismatches"] = [m.replace(str(own_files), f"the site at {page_url}") for m in facts["mismatches"]]
+        rep.facts.update(facts)
+    else:
+        rep.facts.update(judge_facts(raw, src_dir, folder))
     rep.seconds = time.monotonic() - t_start
     (out / "report.json").write_text(json.dumps(rep.to_dict(), indent=1, default=str))
     return rep
