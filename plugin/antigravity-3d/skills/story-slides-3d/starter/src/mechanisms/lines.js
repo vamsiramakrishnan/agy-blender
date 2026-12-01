@@ -22,7 +22,7 @@ export function lines(kit, { rows, width = 3, rowHeight = 0.2, gap = 0.06, paint
   // Room for one row at least, as bars.js keeps room for a bar: with no rows (the second page of a list still short
   // enough for one) the page is built and posed like any other and draws nothing, where a throw fails its world.
   const room = Math.max(n, 1);
-  const slab = kit.block(width, rowHeight, deep, null, 0, 0, 0, { bevel: deep * 0.3 }).geometry;
+  const slab = kit.block(width, rowHeight, deep, null, 0, 0, 0, { bevel: deep / 4 }).geometry; // (two steps to an edge: 300 triangles a row)
   const slabs = new THREE.InstancedMesh(slab, new THREE.MeshStandardMaterial({ metalness: 0 }), room);
   const type = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), kit.typeRows(n ? rows : [''], { aspect: width / rowHeight }).material, room);
   const band = new THREE.InstancedBufferAttribute(new Float32Array(room * 3), 3);

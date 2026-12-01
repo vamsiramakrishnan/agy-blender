@@ -13,12 +13,14 @@ Three things are held here (the contract, story/CONTRACT2.md, sections 2 to 5):
   at 1 the arriving scene's first state, between them a camera strictly between the two, one scene drawn per frame);
   and each of the six mechanisms is posed and gives its number back;
 - **what makes a part say what it is** (story/CONTRACT3.md, part K), on the same lab: a label shows its text in the
-  page's faces and the theme's colours and follows a change of theme; a block has rounded edges and a glow is its
-  colour whatever the light; the rows of ``lines`` are posed absolutely, and each of its four poses changes the
-  picture;
+  page's faces and the theme's colours, follows a change of theme, and brings a frame when its face arrives late; a
+  block has rounded edges and costs the triangles the kit says, and a glow is its colour whatever the light; the
+  rows of ``lines`` are posed absolutely, each of its four poses changes the picture, a page of no rows is a page
+  like any other, and a colour the theme has not is refused;
 - **the second example**, "Find it in ten looks" (``examples/drawers``, laid over a copy of the starter as the film
   is): its numbers follow from its premises and the page shows them, every beat changes the picture and shows
-  something in a sixth of the frame or more, and it and the film run in all five themes without a console message.
+  something in a sixth of the frame or more, within a budget of triangles, and it and the film run in all five
+  themes without a console message.
 
 Built and served as in ``tests/test_story_slides_starter.py`` (whose helpers this file uses); the browser tests skip
 without Playwright's browser or a workspace with Vite and three.js.
@@ -1285,16 +1287,16 @@ def test_lines_refuses_a_colour_the_theme_has_not_as_the_kit_does(browser, lab) 
         p.close()
 
 
-# What a block is made of, as numbers: its bounds' size and their middle, how many points it has, how many of them
-# lie on an edge of its bounds (on two of their faces at once), how far short of the bounds' edges its flat front
-# stops, where it stands, and whether it casts and takes shadow.
+# What a block is made of, as numbers: its bounds' size and their middle, how many points and triangles it has, how
+# many of the points lie on an edge of its bounds (on two of their faces at once), how far short of the bounds' edges
+# its flat front stops, where it stands, and whether it casts and takes shadow.
 MADE = """(mesh) => { const g = mesh.geometry, at = g.attributes.position; g.computeBoundingBox();
   const size = g.boundingBox.max.clone().sub(g.boundingBox.min).toArray(), half = size.map((s) => s / 2), flat = [0, 0]; let edge = 0;
   for (let i = 0; i < at.count; i++) { const v = [at.getX(i), at.getY(i), at.getZ(i)], on = v.map((c, k) => Math.abs(Math.abs(c) - half[k]) < 1e-6);
     if (on.filter(Boolean).length > 1) edge++;
     if (on[2]) { flat[0] = Math.max(flat[0], Math.abs(v[0])); flat[1] = Math.max(flat[1], Math.abs(v[1])); } }
-  return { size, middle: g.boundingBox.max.clone().add(g.boundingBox.min).toArray(), points: at.count, edge, bevel: [half[0] - flat[0], half[1] - flat[1]],
-    at: mesh.position.toArray(), shadow: [mesh.castShadow, mesh.receiveShadow] }; }"""
+  return { size, middle: g.boundingBox.max.clone().add(g.boundingBox.min).toArray(), points: at.count, triangles: (g.index ?? at).count / 3, edge,
+    bevel: [half[0] - flat[0], half[1] - flat[1]], at: mesh.position.toArray(), shadow: [mesh.castShadow, mesh.receiveShadow] }; }"""
 
 
 @pytest.mark.browser
@@ -1318,6 +1320,12 @@ def test_a_block_has_rounded_edges_and_a_glow_is_its_colour_whatever_the_light(b
             assert m["bevel"] == pytest.approx([bevel, bevel], abs=1e-6) and m["edge"] == 0 and m["points"] > made["box"]["points"], (name, m)
         assert made["box"]["edge"] == made["box"]["points"] and made["box"]["bevel"] == [0, 0], made["box"]
         assert made["block"]["at"] == made["box"]["at"] == [-4, 0.4, 0] and made["block"]["shadow"] == made["box"]["shadow"] == [True, True]
+        # What a block costs is what the kit says it costs: a deck may draw a thousand of them. An edge is turned in
+        # as few steps as its outline needs to look round (the light goes round it by the surface's normals, however
+        # few flats it has): with the default bevel a block is 108 triangles at most, nine boxes; with a bevel of a
+        # sixth of its side 300; and only a pill, whose outline is all bevel, takes the 972 of a finely turned one.
+        triangles = {name: m["triangles"] for name, m in made.items()}
+        assert triangles["box"] == 12 < triangles["slab"] <= 108 < triangles["block"] <= 300 < triangles["pill"] <= 972, triangles
 
         # A glow is its colour everywhere, whatever light or shadow falls on it: a lamp, a screen, a lit edge is
         # read as giving light because no side of it is darker. A paint of the same colour in its place, under the
@@ -1367,6 +1375,11 @@ def film(tmp_path_factory) -> Path:
     return _vite_build(_project(tmp_path_factory.mktemp("film"), FILM))
 
 
+# The most triangles a frame of the drawers example may draw. It draws 250,552 at its heaviest (a thousand drawers of
+# 108, twice with the shadow pass, and the room), which is what the starter's own deck draws (260,444).
+DRAWERS_TRIANGLES = 300_000
+
+
 def _shown(frame: np.ndarray) -> float:
     """How much of a picture shows something, as check_site measures it when it names a deck's frame that is mostly
     empty (``canvas_content``: what differs from the picture's commonest colour, at an eighth of its size)."""
@@ -1404,10 +1417,13 @@ def test_the_drawers_example_boots_and_every_beat_changes_the_picture_and_fills_
         # the first look half as much of the picture; after four looks little of it. The halving is seen, not said.
         accent = {k: float(_hue_of(f, _tokens(p)["accent"]).mean()) for k, f in frames.items()}
         assert 0.4 < accent["cabinet", 1] / accent["cabinet", 0] < 0.65 and accent["halving", 0] < 0.2 * accent["cabinet", 0], accent
+        # It stays light: an example is what a deck is copied from, and a thousand drawers whose edges are each
+        # turned in two steps were 650,000 triangles a frame, two and a half times the starter's own deck.
+        triangles = {k: i["triangles"] for k, i in infos.items()}
+        assert max(triangles.values()) < DRAWERS_TRIANGLES, triangles
         assert not [u for u in p.requested if not u.startswith("http://film.test")], p.requested
         assert p.messages == [], p.messages
-        print(f"shows {shown}; changes {change}; draw calls { {k: i['calls'] for k, i in infos.items()} }; triangles "
-              f"{ {k: i['triangles'] for k, i in infos.items()} }")
+        print(f"shows {shown}; changes {change}; draw calls { {k: i['calls'] for k, i in infos.items()} }; triangles {triangles}")
     finally:
         p.close()
 

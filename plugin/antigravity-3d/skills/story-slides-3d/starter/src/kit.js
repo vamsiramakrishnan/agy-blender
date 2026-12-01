@@ -77,11 +77,18 @@ function part(geometry, material, x, y, z) {
 export const box = (w, h, d, material, x = 0, y = 0, z = 0) => part(new THREE.BoxGeometry(w, h, d), material, x, y, z);
 // A block with rounded edges, centred on (x, y, z): a thing that was made (a case, a drawer, a key, a card, a
 // phone). `bevel` is the edges' radius in metres, a twentieth of the smallest side when left out: enough for every
-// edge to catch a line of light, which is what tells a made thing from a block of the set. A large bevel (up to
-// half the smallest side: a pill, a button) is turned in more steps, so its outline stays round.
+// edge to catch a line of light, which is what tells a made thing from a block of the set. The light is carried
+// round an edge by the surface's normals however few flats it is made of, so an edge is turned in only as many
+// steps as its outline needs to look round: one for a bevel up to a tenth of the smallest side, two up to a
+// quarter, four beyond (up to half the smallest side: a pill, a button).
+// What a block costs: 108, 300 or 972 triangles by those steps (a kit.box is 12), and as many again in the shadow
+// pass. For the parts of a set that is nothing. For hundreds drawn as instances it is the whole frame: a thousand
+// drawers turned in two steps were 600,000 triangles. So give what is instanced a bevel of a tenth of its smallest
+// side or less (the default is one), and make what never shows an edge a kit.box.
 export function block(w, h, d, material, x = 0, y = 0, z = 0, { bevel = null } = {}) {
   const least = Math.min(w, h, d), radius = Math.min(bevel ?? least / 20, least / 2);
-  return part(new RoundedBoxGeometry(w, h, d, radius > least / 6 ? 4 : 2, radius), material, x, y, z);
+  const steps = radius <= least / 10 ? 1 : radius <= least / 4 ? 2 : 4;
+  return part(new RoundedBoxGeometry(w, h, d, steps, radius), material, x, y, z);
 }
 // A cylinder or a cone (top and bottom radius), centred on (x, y, z): towers, posts, lamps, a pedestal.
 export const cyl = (top, bottom, h, material, x = 0, y = 0, z = 0, open = false) =>
