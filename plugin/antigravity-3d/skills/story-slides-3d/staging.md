@@ -17,12 +17,13 @@ The kit (`src/kit.js`; its comments say the rest):
 | colour that follows the theme | `kit.paint` | a material in a theme colour: `lit`, `shade`, `accent`, `accent-2`, `ink`, `muted`, `paper`, `paper-2` |
 | | `kit.glow` | a surface that gives light of a theme colour: a lamp strip, a screen, a lit edge |
 | names | `kit.label` | words on a part, in the deck's own type: a name plate, a tag, a number on a measure |
-| shapes | `kit.block` | a box with rounded edges, for a thing that was made |
+| shapes | `kit.block` | a box with rounded edges, for a thing that was made. About a hundred triangles with its default bevel: where hundreds are drawn as instances keep the bevel at a tenth of the smallest side or less, and make what never shows an edge a `kit.box` |
 | | `kit.box`, `kit.cyl`, `kit.prism`, `kit.lathe`, `kit.plane` | a block of the set, a cylinder or cone, a roof or wedge, a turned shape, a flat ground or wall |
 | light | `kit.rig` | the theme's key light, fill, sky and air for a scene, with `rig.plain` (the ground), `rig.cover` (where the shadows are sharp) and `rig.haze` (thick air) |
 | the camera | `kit.view`, `kit.fit`, `kit.look`, `kit.move` | a view; the distance at which a subject fills the frame; standing the camera there; going between two views |
 | props | `kit.prop` | a prop built by the plugin, or its stand-in until it is installed |
 | numbers | `kit.ease`, `kit.rnd` | an eased 0 to 1; a seeded generator |
+| a part that colours itself | `kit.currentTheme`, `kit.follow`, `kit.known`, `kit.legible` | the theme's colours by name; being called again when the theme changes; refusing a colour name the theme has not; which of the theme's ink and paper reads on a colour. For instances you colour one by one, as `lines` does |
 | a film's own sets | `kit.mat`, `kit.spot`, `kit.gobo`, `kit.haze`, `kit.card`, `kit.figure`, `kit.windows` | literal colours, a light the set places, slats, a visible beam, type lit by the set, a person, far windows |
 
 The pieces in `src/mechanisms/`, each built once in the world and posed by a scene:
