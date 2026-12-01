@@ -455,6 +455,9 @@ def test_the_deck_travels_between_its_scenes_and_stands_still_under_reduced_moti
 
 # --------------------------------------------------------------------------- the lab: a small story of this file's own
 
+# The page of lines in the lab's scene k, as lines() is given it: a log of eight rows.
+PAGE = {"rows": ["GET /index.html 200", "GET /app.js 200", "POST /login 401", "GET /favicon.ico 404", "retry in 2 s", "POST /login 200",
+                 "GET /me 200", "done"], "width": 3.2, "rowHeight": 0.26, "gap": 0.07}
 LAB_PAGE = """
     <section data-scene="a"><h2>A</h2><div data-beat><p>The first place in the world.</p></div></section>
     <section data-scene="b"><h2>B</h2><div data-beat><p>The second place.</p></div><div data-beat><p>A step in it.</p></div></section>
@@ -558,9 +561,10 @@ export default {
 };
 """,
     # A set of its own for what makes a part say what it is: four labels (letters alone, on a plate, in the display
-    # face, two lines), two blocks, a glowing strip and a page of lines. Its update places the camera and poses
-    # nothing: a test poses the parts itself and asks for the picture. The air is clear (a far reach), so a colour
-    # that is not lit reaches the picture exactly.
+    # face, two lines), two blocks, a glowing strip and a page of lines, none before another, and all but the blocks
+    # against the sky. Its update places the camera, square on, and poses nothing: a test poses the parts itself and
+    # asks for the picture. The air is clear (a far reach), so a colour that is not lit reaches the picture exactly.
+    # place() says where a box of a part's own space lies in the picture, so a test can look at that part alone.
     "src/scenes/k.js": """
 import * as THREE from 'three';
 import { lines } from '../mechanisms/lines.js';
@@ -568,23 +572,29 @@ export default {
   id: 'k', beats: [{ dur: 1, hold: 1 }],
   async create(kit) {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
-    const rig = kit.rig(scene, { shadow: 1024, reach: 9000, height: 4 });
+    const rig = kit.rig(scene, { shadow: 1024, reach: 9000, height: 6 });
     const plain = kit.label('1 km', { height: 0.5 }), plate = kit.label('drawer 500', { height: 0.5, ground: 'accent' });
     const title = kit.label('Display', { height: 0.5, face: 'display', ground: 'lit' });
     const two = kit.label('two lines\\ncentred', { height: 0.3, ground: 'shade', align: 'center' });
-    plain.position.set(-3.6, 3.7, 0); plate.position.set(1.2, 3.7, 0); title.position.set(-3.2, 2.7, 0); two.position.set(-3.4, 1.7, 0);
+    plain.position.set(-4.2, 4.6, 0); plate.position.set(-0.4, 4.6, 0); title.position.set(-3.9, 3.5, 0); two.position.set(-4, 2.6, 0);
     const lit = kit.paint('lit'), block = kit.block(1.2, 0.8, 0.6, lit, -4, 0.4, 0, { bevel: 0.1 }), slab = kit.block(1, 0.5, 0.25, lit, -2.6, 0.25, 0);
-    const glow = kit.glow('accent'), hot = kit.glow('lit', { strength: 1.5 }), strip = kit.block(2, 0.3, 0.2, glow, -1.6, 2.7, 0);
-    const page = lines(kit, { rows: ['GET /index.html 200', 'GET /app.js 200', 'POST /login 401', 'GET /favicon.ico 404', 'retry in 2 s',
-      'POST /login 200', 'GET /me 200', 'done'], width: 3.2, rowHeight: 0.26, gap: 0.07 });
-    page.group.position.set(0.6, 2.9, 0);
+    const glow = kit.glow('accent'), hot = kit.glow('lit', { strength: 1.5 }), strip = kit.block(2, 0.3, 0.2, glow, -0.4, 3.5, 0);
+    const page = lines(kit, PAGE);
+    page.group.position.set(1.9, 5.1, 0);
     scene.add(rig.plain(100), plain, plate, title, two, block, slab, strip, page.group);
     await kit.faces();
-    (window.__lab ??= {}).k = { kit, plain, plate, title, two, lit, block, slab, glow, hot, strip, page };
-    return { scene, camera, update() { camera.position.set(0, 2.2, 9.5); camera.lookAt(0, 2.1, 0); rig.cover(0, 0, 0, 6); } };
+    // [left, top, right, bottom] of the box (x0, y0, z0)..(x1, y1, z1) of `o`'s own space, as shares of the frame
+    const corner = new THREE.Vector3(), seen = new THREE.Box3();
+    const place = (o, x0, y0, z0, x1 = x0, y1 = y0, z1 = z0) => {
+      o.updateWorldMatrix(true, false); camera.updateMatrixWorld(); seen.makeEmpty();
+      for (const x of [x0, x1]) for (const y of [y0, y1]) for (const z of [z0, z1]) seen.expandByPoint(o.localToWorld(corner.set(x, y, z)).project(camera));
+      return [(seen.min.x + 1) / 2, (1 - seen.max.y) / 2, (seen.max.x + 1) / 2, (1 - seen.min.y) / 2];
+    };
+    (window.__lab ??= {}).k = { kit, place, plain, plate, title, two, lit, block, slab, glow, hot, strip, page };
+    return { scene, camera, update() { camera.position.set(0, 2.7, 9.5); camera.lookAt(0, 2.7, 0); rig.cover(0, 2, 0, 7); } };
   },
 };
-""",
+""".replace("lines(kit, PAGE)", f"lines(kit, {json.dumps(PAGE)})"),
 }
 
 
@@ -857,6 +867,500 @@ def test_each_mechanism_is_posed_and_gives_its_number_back(browser, lab) -> None
         p.page.evaluate("__story.at('m', 0, 1, 0)")
         end = _frame(p)
         assert _shows_something(end) > 0.05 and _changed(early, end) > 0.01
+        assert p.messages == [], p.messages
+    finally:
+        p.close()
+
+
+# --------------------------------------------------------------------------- what makes a part say what it is
+
+# The lab's labels as its scene k makes them: the words, a line's height in metres, the face, the plate's theme colour
+# (None: letters alone) and how the lines are aligned.
+LABELS = {
+    "plain": ("1 km", 0.5, "mono", None, "left"),
+    "plate": ("drawer 500", 0.5, "mono", "accent", "left"),
+    "title": ("Display", 0.5, "display", "lit", "left"),
+    "two": ("two lines\ncentred", 0.3, "mono", "shade", "center"),
+}
+PAD = 0.35  # the padding of a label that names none, in line heights (the contract)
+
+
+def _tokens(p: Page) -> dict[str, str]:
+    """The theme's colours as the page's CSS has them now, each 'rrggbb'."""
+    return p.page.evaluate("(() => { const css = getComputedStyle(document.documentElement); return Object.fromEntries("
+                           "['paper', 'paper-2', 'ink', 'accent', 'lit', 'shade'].map((t) => [t, css.getPropertyValue('--' + t).trim().slice(1)])); })()")
+
+
+def _tone(colour: str) -> float:
+    """WCAG's relative luminance of a colour 'rrggbb'."""
+    c = _rgb(colour) / 255
+    return float(np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4) @ np.array([0.2126, 0.7152, 0.0722]))
+
+
+def _reads(a: str, b: str) -> float:
+    """WCAG's contrast ratio of two colours: how well type in one reads on the other."""
+    light, dark = sorted((_tone(a), _tone(b)), reverse=True)
+    return (light + 0.05) / (dark + 0.05)
+
+
+def _reads_on(colours: dict[str, str], ground: str) -> str:
+    """Which of a theme's ink and its paper reads better on one of its colours, as 'rrggbb'."""
+    return max((colours["ink"], colours["paper"]), key=lambda c: _reads(c, colours[ground]))
+
+
+def _cut(frame: np.ndarray, place: list[float], grow: int = 0) -> np.ndarray:
+    """The part of a picture at a place ([left, top, right, bottom] as shares of the frame, as the lab's place()
+    gives it), `grow` pixels larger all round (smaller, when negative)."""
+    h, w = frame.shape[:2]
+    return frame[max(round(place[1] * h) - grow, 0):round(place[3] * h) + grow, max(round(place[0] * w) - grow, 0):round(place[2] * w) + grow]
+
+
+def _rim(part: np.ndarray, width: int = 3) -> np.ndarray:
+    """The outermost `width` pixels of a part of a picture, all the way round."""
+    return np.concatenate([part[:width].reshape(-1, 3), part[-width:].reshape(-1, 3), part[width:-width, :width].reshape(-1, 3),
+                           part[width:-width, -width:].reshape(-1, 3)])[None]
+
+
+def _hue_of(frame: np.ndarray, colour: str, least: float = 40) -> np.ndarray:
+    """Which pixels of a picture are in a colour's hue: `least` levels or more from grey, on that colour's side (a
+    surface painted in it, lit or in shade, and nothing grey)."""
+    px, c = frame.reshape(-1, 3).astype(np.float64), _rgb(colour)
+    from_grey, side = px - px.mean(axis=1, keepdims=True), (c - c.mean()) / np.linalg.norm(c - c.mean())
+    along = from_grey @ side
+    return ((along > least) & (along > 0.9 * np.linalg.norm(from_grey, axis=1))).reshape(frame.shape[:2])
+
+
+def _label(p: Page, name: str) -> dict:
+    """One of the lab's labels as it is now: its size in metres, how many pixels wide its texture is, its type's
+    colour 'rrggbb', and its place in the picture."""
+    return _lab(p, f"(({{ userData: u, material: m }}) => ({{ width: u.width, height: u.height, texels: m.map.image.width, type: m.color.getHexString(),"
+                   f" place: lab.k.place(lab.k.{name}, -u.width / 2, -u.height / 2, 0, u.width / 2, u.height / 2, 0) }}))(lab.k.{name})")
+
+
+# The page's own setting of some words: an element in one of the theme's faces (theme.css's tokens; the display face
+# with the style and the case the page gives it), white on black, with a label's padding round the words. It resolves,
+# when the face is there, with how wide the words are in ems of the type (measured large: at a small size a browser
+# rounds each letter's width), and leaves the element up at `px` pixels to the line for a photograph.
+SET_BY_PAGE = """async ([text, face, weight, px, pad, align]) => {
+  const e = document.body.appendChild(document.createElement('div'));
+  e.id = 'set-by-page';
+  e.textContent = text;
+  e.style.cssText = `position: fixed; left: 0; top: 0; z-index: 99999; background: #000; color: #fff; white-space: pre; text-align: ${align};`
+    + ` padding: ${pad}em; font: ${weight} ${px}px/1.2 var(--font-${face});`
+    + (face === 'display' ? ' font-style: var(--style-display); text-transform: var(--case-display);' : '');
+  e.style.fontSize = '200px';
+  e.getBoundingClientRect();
+  await document.fonts.ready;
+  const wide = e.getBoundingClientRect().width / 200 - 2 * pad;
+  e.style.fontSize = px + 'px';
+  return wide;
+}"""
+
+
+def _set_by_page(p: Page, text: str, face: str, px: float, align: str = "left", weight: int = 600) -> tuple[float, np.ndarray]:
+    """(how wide the page sets the words in one of its faces, in ems; a picture of them at `px` pixels to the line: 0
+    where there is no type .. 1 where there is). 600 is the weight of a label that names none."""
+    from PIL import Image
+
+    wide = p.page.evaluate(SET_BY_PAGE, [text, face, weight, px, PAD, align])
+    png = p.page.locator("#set-by-page").screenshot()
+    p.page.evaluate("document.getElementById('set-by-page').remove()")
+    return wide, np.asarray(Image.open(io.BytesIO(png)).convert("L")).astype(np.float64) / 255
+
+
+def _alike(a: np.ndarray, b: np.ndarray, across: int = 3, down: int = 10) -> float:
+    """How alike two pictures of type are (each 0 where there is none .. 1), -1..1: their correlation at the best of
+    the small shifts of one against the other (they were set by two hands: a baseline may lie a few pixels apart).
+    The same words in the same face give 0.9 and more; other words, or the same words mirrored or upside down, 0.7
+    at most."""
+    h, w = min(a.shape[0], b.shape[0]) - 2 * down, min(a.shape[1], b.shape[1]) - 2 * across
+
+    def middle(m: np.ndarray, dy: int = 0, dx: int = 0) -> np.ndarray:
+        part = m[(m.shape[0] - h) // 2 + dy:, (m.shape[1] - w) // 2 + dx:][:h, :w]
+        return part - part.mean()
+
+    x, best = middle(a), -1.0
+    for dy in range(-down, down + 1):
+        for dx in range(-across, across + 1):
+            y = middle(b, dy, dx)
+            best = max(best, float((x * y).sum() / (np.sqrt((x * x).sum() * (y * y).sum()) or 1.0)))
+    return best
+
+
+@pytest.mark.browser
+def test_a_label_is_its_words_in_the_pages_type_on_a_plate_as_large_as_they_are(browser, lab) -> None:
+    p = Page(browser, lab)
+    try:
+        p.open()
+        _lab(p, "lab.k.kit.faces()")
+        frame, info = _go(p, "k", 0)
+        assert info["theme"] == "paper"  # a print that shows a colour which is not lit exactly as it is
+        colours = _tokens(p)
+        for name, (text, height, face, ground, align) in LABELS.items():
+            label = _label(p, name)
+            part = _cut(frame, label["place"])
+            # Its colours are the theme's and no others. Letters alone are the theme's ink, which reads on its paper
+            # (behind them is the sky, which is the page's paper). On a plate they are whichever of the ink and the
+            # paper reads on the plate: a theme's ink is chosen for its paper, and on its accent may hardly show.
+            type_, on = (_reads_on(colours, ground), colours[ground]) if ground else (colours["ink"], colours["paper"])
+            assert label["type"] == type_, (name, label["type"])
+            assert _is(part, type_, 4) > 0.02 and _off_inks(part, on, [type_]) < 0.01, name
+            if ground:
+                # the plate is as large as the label says it is: it fills its place in the picture and ends there
+                assert _is(part, on, 4) > 0.7, name
+                assert _is(_rim(_cut(frame, label["place"], -2)), on, 4) > 0.98 and _is(_rim(_cut(frame, label["place"], 5)), on, 4) < 0.02, name
+            # The words are the label's, the right way up and round, in the page's own type: the picture of them is
+            # the picture of the same words set by the page in that face, and they are as wide, to a pixel or so of
+            # the label's texture. A deck's labels are part of its typography: one in another face than the slide's,
+            # or on a plate cut for another face's letters, is seen at once.
+            line = (label["place"][3] - label["place"][1]) * frame.shape[0] * height / label["height"]
+            wide, by_page = _set_by_page(p, text, face, line, align)
+            assert _alike(_inked(part, on, type_)[1].reshape(part.shape[:2]), by_page) > 0.8, name
+            assert abs(label["width"] / height - 2 * PAD - wide) <= 1.5 * label["width"] / height / label["texels"], name
+            if "\n" not in text:  # one line is a line high, and the padding
+                assert label["height"] / height == pytest.approx(1 + 2 * PAD, abs=0.02), name
+        # A second line makes a label taller by about a line (its leading) and no wider, and the padding is in line
+        # heights: a label is sized by saying how tall its type is, and takes the room its words need.
+        one, two, bare, padded = _lab(p, r"""[['two lines', {}], ['two lines\ncentred', {}], ['two lines', { pad: 0 }], ['two lines', { pad: 1 }]]
+          .map(([text, options]) => lab.k.kit.label(text, { height: 0.3, ...options }).userData).map((u) => [u.width / 0.3, u.height / 0.3])""")
+        assert two[0] == pytest.approx(one[0], abs=0.02) and 1 <= two[1] - one[1] <= 1.5, (one, two)
+        assert bare[1] == pytest.approx(1, abs=0.02) and [padded[k] - bare[k] for k in (0, 1)] == pytest.approx([2, 2], abs=0.03), (bare, padded)
+        # A label made while its face was still on its way ends the same as one made once it has come. The lab's were
+        # made as the page loaded, before the weight they are set in had been fetched: a deck's first picture must
+        # not show its labels in whatever face the machine had to hand.
+        assert _lab(p, "(() => { const now = lab.k.kit.label('drawer 500', { height: 0.5, ground: 'accent' }), then = lab.k.plate;"
+                       " return now.userData.width === then.userData.width && now.material.map.image.toDataURL() === then.material.map.image.toDataURL(); })()")
+        assert p.messages == [], p.messages
+    finally:
+        p.close()
+
+
+@pytest.mark.browser
+def test_a_label_follows_the_theme_and_its_type_reads_on_its_plate_in_every_theme(browser, lab) -> None:
+    p = Page(browser, lab)
+    show = "(() => {{ for (const name of ['plain', 'plate', 'title', 'two']) lab.k[name].visible = {}; }})()"
+    try:
+        p.open()
+        _lab(p, "lab.k.kit.faces()")
+        first, _ = _go(p, "k", 0)
+        sets = {}
+        for theme in THEMES:
+            assert _theme(p, theme)["theme"] == theme
+            _lab(p, "lab.k.kit.faces()")  # the theme may set its display type in another face, still on its way
+            frame, _ = _go(p, "k", 0)
+            _lab(p, show.format("false"))
+            without, _ = _go(p, "k", 0)
+            _lab(p, show.format("true"))
+            colours = _tokens(p)
+            for name, (_, _, _, ground, _) in LABELS.items():
+                label = _label(p, name)
+                part = _cut(frame, label["place"])
+                # It is in the picture in every print (dots and characters too): with the labels away, a twentieth
+                # of its place or more is another picture.
+                assert _differs(part, _cut(without, label["place"])) > 0.05, (theme, name)
+                # Its type took the new theme's colour: the ink for letters alone, and on a plate whichever of the
+                # ink and the paper reads on it (in `ink` and `glyph` the ink is as light as the paint that sets
+                # are made of, and on a plate of that paint it would not show).
+                assert label["type"] == (_reads_on(colours, ground) if ground else colours["ink"]), (theme, name, label["type"])
+                if theme == "poster":  # a print of flat colours: in the picture they are the new theme's, exactly
+                    assert _is(part, label["type"], 4) > 0.02 and (ground is None or _is(part, colours[ground], 4) > 0.7), name
+            # The label in the display face is set again in the theme's own (an italic serif in `ink`, capitals in
+            # `poster`): it is as wide as the page now sets the word, and its plate with it.
+            title, (text, height, face, ground, _) = _label(p, "title"), LABELS["title"]
+            part = _cut(frame, title["place"])
+            sets[theme], by_page = _set_by_page(p, text, face, part.shape[0] * height / title["height"])
+            assert abs(title["width"] / height - 2 * PAD - sets[theme]) <= 1.5 * title["width"] / height / title["texels"], theme
+            if theme == "poster":
+                assert _alike(_inked(part, colours[ground], title["type"])[1].reshape(part.shape[:2]), by_page) > 0.8
+        assert len({round(wide, 1) for wide in sets.values()}) >= 3, sets  # the themes' display faces are not one face
+        # and back in the first theme the picture is the picture it was
+        assert _theme(p, "paper")["theme"] == "paper"
+        _lab(p, "lab.k.kit.faces()")
+        assert _same(_go(p, "k", 0)[0], first)
+        assert p.messages == [], p.messages
+    finally:
+        p.close()
+
+
+def _slots(p: Page, n: int) -> list[list[float]]:
+    """Where the first n rows of the lab's page of lines are in the picture when nothing has moved them: a row's
+    place whether or not a row is in it (the rows run from the page's origin downwards, a row and a gap apart)."""
+    pitch = PAGE["rowHeight"] + PAGE["gap"]
+    return _lab(p, f"Array.from({{ length: {n} }}, (_, k) => lab.k.place(lab.k.page.group, 0, -(k * {pitch} + {PAGE['rowHeight']}), 0, {PAGE['width']}, -k * {pitch}, 0))")
+
+
+def _posed(p: Page, pose: str) -> np.ndarray:
+    """The lab's picture of its scene k after these calls on its page of lines (the scene's update poses nothing)."""
+    _lab(p, f"(({{ page }}) => {{ {pose} }})(lab.k)")
+    return _go(p, "k", 0)[0]
+
+
+@pytest.mark.browser
+def test_each_pose_of_lines_changes_the_picture_as_it_says_and_at_follows_a_row(browser, lab) -> None:
+    p = Page(browser, lab)
+    strings, row, pitch = PAGE["rows"], PAGE["rowHeight"], PAGE["rowHeight"] + PAGE["gap"]
+    rows = len(strings)
+    try:
+        p.open()
+        assert _go(p, "k", 0)[1]["theme"] == "paper"
+        slots, colours = _slots(p, rows + 3), _tokens(p)
+        empty = _posed(p, "page.group.visible = false;")
+        _lab(p, "lab.k.page.group.visible = true")
+
+        def there(frame: np.ndarray) -> list[int]:
+            """Which of the rows' places hold a row: most of the place is not the sky that is behind the page."""
+            return [k for k, slot in enumerate(slots) if _differs(_cut(frame, slot), _cut(empty, slot)) > 0.5]
+
+        def changed(frame: np.ndarray, since: np.ndarray) -> list[int]:
+            """Which of the rows' places are another picture than they were."""
+            return [k for k, slot in enumerate(slots) if _differs(_cut(frame, slot), _cut(since, slot)) > 0]
+
+        rest = _posed(p, "page.rest();")
+        assert there(rest) == list(range(rows))
+        # Each row is its own string, in type: it begins where every row's does and is as long as its string has
+        # letters (the face is a mono). Rows of grey bars, or a log out of its order, would say nothing.
+        ends = []
+        for slot in slots[:rows]:
+            face = _cut(rest, slot, -3).astype(np.float64)
+            columns = np.nonzero((np.abs(face - np.median(face.reshape(-1, 3), axis=0)).max(axis=2) > 50).any(axis=0))[0]
+            ends.append((int(columns.min()), int(columns.max()) + 1))
+        long, short = max(range(rows), key=lambda k: len(strings[k])), min(range(rows), key=lambda k: len(strings[k]))
+        letter = ((ends[long][1] - ends[long][0]) - (ends[short][1] - ends[short][0])) / (len(strings[long]) - len(strings[short]))
+        assert max(a for a, _ in ends) - min(a for a, _ in ends) <= 1, ends
+        assert [b - a for a, b in ends] == pytest.approx([ends[short][1] - ends[short][0] + (len(s) - len(strings[short])) * letter for s in strings], abs=2), ends
+
+        # grow: the rows arrive one after another from the top, and the call says how many are there in full
+        assert _lab(p, "lab.k.page.grow(0)") == 0 and _same(_go(p, "k", 0)[0], empty)
+        assert _lab(p, "lab.k.page.grow(0.5)") == rows // 2 and there(_go(p, "k", 0)[0]) == list(range(rows // 2))
+        assert _lab(p, "lab.k.page.grow(1)") == rows and _same(_go(p, "k", 0)[0], rest)
+
+        # mark: those rows turn to the mark colour (the accent), and no other row changes
+        marked = _posed(p, "page.mark([2, 5]);")
+        assert changed(marked, rest) == [2, 5] and there(marked) == list(range(rows))
+        assert all(_hue_of(_cut(marked, slots[k], -3), colours["accent"]).mean() > 0.5 for k in (2, 5))
+
+        # shift: the rows from one on move down by so many rows, and where something went in there is room for it
+        assert there(_posed(p, "page.rest(); page.shift(3, 2);")) == [0, 1, 2, 5, 6, 7, 8, 9]
+
+        # drop: those rows fall away and fade, and the rest stay as they were
+        dropped = _posed(p, "page.rest(); page.drop([6, 7]);")
+        assert there(dropped) == list(range(6)) and changed(dropped, rest) == [6, 7]
+        falling = _posed(p, "page.drop([6, 7], 0.5);")  # half-way they have left their places and are still to be seen
+        assert there(falling) == list(range(6)) and _differs(falling, dropped) > 0.001
+
+        # at(i): where a row's middle is now, in the page's own space, for a pointer or a camera to follow. It goes
+        # with the row when rows go in above it (half of the way at half), and a row above them stays.
+        at = lambda i: _lab(p, f"lab.k.page.at({i}).toArray()")  # noqa: E731
+        assert at(7)[1] < -(7 * pitch + row / 2)  # the row that is falling
+        _lab(p, "lab.k.page.rest()")
+        assert at(0)[:2] == pytest.approx([PAGE["width"] / 2, -row / 2]) and at(3)[1] == pytest.approx(-(3 * pitch + row / 2))
+        frame = _posed(p, "page.mark([3]); page.shift(3, 2);")
+        assert at(3)[1] == pytest.approx(-(5 * pitch + row / 2)) and at(2)[1] == pytest.approx(-(2 * pitch + row / 2))
+        # and a pointer put there is on the row: the marked row's middle in the picture is where at(3) lies in it
+        h, w = frame.shape[:2]
+        page = [slots[0][0], slots[0][1], slots[-1][2], slots[-1][3]]
+        ys, xs = np.nonzero(_hue_of(_cut(frame, page, 8), colours["accent"]))
+        point = _lab(p, "lab.k.place(lab.k.page.group, ...lab.k.page.at(3).toArray())")
+        assert [round(page[0] * w) - 8 + (xs.min() + xs.max() + 1) / 2, round(page[1] * h) - 8 + (ys.min() + ys.max() + 1) / 2] == pytest.approx([point[0] * w, point[1] * h], abs=2)
+        _lab(p, "lab.k.page.shift(3, 2, 0.5)")
+        assert at(3)[1] == pytest.approx(-(4 * pitch + row / 2))
+        assert p.messages == [], p.messages
+    finally:
+        p.close()
+
+
+@pytest.mark.browser
+def test_the_poses_of_lines_are_absolute_and_its_rows_follow_the_theme(browser, lab) -> None:
+    p = Page(browser, lab)
+    try:
+        p.open()
+        rest = _posed(p, "page.rest();")
+        # A pose is a function of what it is given: the same four calls give the same picture when they are made
+        # again on the page as they left it, and when they are made, in another order, after other poses. A scene's
+        # update calls them with functions of the beat's progress, forwards, backwards and from anywhere (a hash, the
+        # overview, the check's photograph of one beat): a pose that added to the last one would show a beat
+        # differently each time it was reached.
+        pose = "page.grow(0.75); page.mark([1, 4]); page.shift(3, 1, 0.5); page.drop([5], 0.4);"
+        direct = _posed(p, "page.rest(); " + pose)
+        twice = _posed(p, pose)
+        after = _posed(p, "page.grow(0.2); page.mark([0, 6], 0.5); page.shift(1, 3); page.drop([2, 3], 0.9);"
+                          " page.drop([5], 0.4); page.shift(3, 1, 0.5); page.mark([1, 4]); page.grow(0.75);")
+        assert _differs(direct, rest) > 0.02
+        assert _same(direct, twice) and _same(direct, after), (int(np.abs(direct - twice).max()), int(np.abs(direct - after).max()))
+        assert _same(_posed(p, "page.rest();"), rest)  # and rest() undoes all four
+        # The rows take a new theme's colours by themselves, in a scene that does not pose them again: the marked row
+        # is the new accent, the others the new paint that sets are made of, and each row's type whichever of the
+        # theme's ink and paper reads on it (a flat print: the colours exactly).
+        slots = _slots(p, len(PAGE["rows"]))
+        _posed(p, "page.mark([2]);")
+        assert _theme(p, "poster")["theme"] == "poster"
+        frame, colours = _frame(p), _tokens(p)
+        for k, slot in enumerate(slots):
+            part, paint = _cut(frame, slot, -3), "accent" if k == 2 else "lit"
+            assert _is(part, colours[paint], 4) > 0.5 and _is(part, _reads_on(colours, paint), 4) > 0.005, (k, paint)
+        assert p.messages == [], p.messages
+    finally:
+        p.close()
+
+
+# What a block is made of, as numbers: its bounds' size and their middle, how many points it has, how many of them
+# lie on an edge of its bounds (on two of their faces at once), how far short of the bounds' edges its flat front
+# stops, where it stands, and whether it casts and takes shadow.
+MADE = """(mesh) => { const g = mesh.geometry, at = g.attributes.position; g.computeBoundingBox();
+  const size = g.boundingBox.max.clone().sub(g.boundingBox.min).toArray(), half = size.map((s) => s / 2), flat = [0, 0]; let edge = 0;
+  for (let i = 0; i < at.count; i++) { const v = [at.getX(i), at.getY(i), at.getZ(i)], on = v.map((c, k) => Math.abs(Math.abs(c) - half[k]) < 1e-6);
+    if (on.filter(Boolean).length > 1) edge++;
+    if (on[2]) { flat[0] = Math.max(flat[0], Math.abs(v[0])); flat[1] = Math.max(flat[1], Math.abs(v[1])); } }
+  return { size, middle: g.boundingBox.max.clone().add(g.boundingBox.min).toArray(), points: at.count, edge, bevel: [half[0] - flat[0], half[1] - flat[1]],
+    at: mesh.position.toArray(), shadow: [mesh.castShadow, mesh.receiveShadow] }; }"""
+
+
+@pytest.mark.browser
+def test_a_block_has_rounded_edges_and_a_glow_is_its_colour_whatever_the_light(browser, lab) -> None:
+    p = Page(browser, lab)
+    try:
+        p.open()
+        frame, info = _go(p, "k", 0)
+        assert info["theme"] == "paper"
+        # A block is a box of the size asked for, about the point it was given, casting and taking shadow as every
+        # part does, with its edges turned: no point of it lies on an edge of its bounds (every point of a box
+        # does), and its flat faces stop a bevel short of them. The bevel is in metres; a twentieth of the least
+        # side when none is asked for, so every made thing has an edge that catches a line of light; and never
+        # more than half the least side (a pill), whatever is asked, so the block keeps its size.
+        made = {name: _lab(p, f"({MADE})({mesh})") for name, mesh in {
+            "block": "lab.k.block", "slab": "lab.k.slab", "pill": "lab.k.kit.block(1, 0.4, 0.2, lab.k.lit, 0, 0, 0, { bevel: 5 })",
+            "box": "lab.k.kit.box(1.2, 0.8, 0.6, lab.k.lit, -4, 0.4, 0)"}.items()}
+        for name, size, bevel in [("block", [1.2, 0.8, 0.6], 0.1), ("slab", [1, 0.5, 0.25], 0.25 / 20), ("pill", [1, 0.4, 0.2], 0.1)]:
+            m = made[name]
+            assert m["size"] == pytest.approx(size, abs=1e-6) and m["middle"] == pytest.approx([0, 0, 0], abs=1e-6), (name, m)
+            assert m["bevel"] == pytest.approx([bevel, bevel], abs=1e-6) and m["edge"] == 0 and m["points"] > made["box"]["points"], (name, m)
+        assert made["box"]["edge"] == made["box"]["points"] and made["box"]["bevel"] == [0, 0], made["box"]
+        assert made["block"]["at"] == made["box"]["at"] == [-4, 0.4, 0] and made["block"]["shadow"] == made["box"]["shadow"] == [True, True]
+
+        # A glow is its colour everywhere, whatever light or shadow falls on it: a lamp, a screen, a lit edge is
+        # read as giving light because no side of it is darker. A paint of the same colour in its place, under the
+        # same light, is that colour nowhere (the key does not fall squarely on any side of it).
+        strip = _lab(p, "(({ strip, place }) => { strip.geometry.computeBoundingBox(); const b = strip.geometry.boundingBox;"
+                        " return place(strip, ...b.min.toArray(), ...b.max.toArray()); })(lab.k)")
+        colours = _tokens(p)
+        assert _is(_cut(frame, strip, -2), colours["accent"], 4) > 0.98
+        _lab(p, "lab.k.strip.material = lab.k.kit.paint('accent')")
+        assert _is(_cut(_go(p, "k", 0)[0], strip, -2), colours["accent"], 4) < 0.1
+        # with a strength above 1 it is brighter than any painted surface: nowhere darker than the paint fully lit
+        _lab(p, "lab.k.strip.material = lab.k.hot")
+        assert (_cut(_go(p, "k", 0)[0], strip, -2) >= _rgb(colours["lit"]) - 4).all(axis=2).mean() > 0.98
+        # It follows the theme, and every print shows it as lit: the colour itself where a print shows colours (to
+        # within the grading in `ink`: a tenth of the way to its two inks, and grain), the paint fully lit in a
+        # flat print though it is brighter than that, and the accent's own ink in a print of two inks.
+        for theme in THEMES[1:]:
+            assert _theme(p, theme)["theme"] == theme
+            frame, colours = _frame(p), _tokens(p)
+            if theme == "poster":
+                assert _is(_cut(frame, strip, -2), colours["lit"], 4) > 0.98
+            _lab(p, "lab.k.strip.material = lab.k.glow")
+            frame = _go(p, "k", 0)[0]
+            if theme in ("halftone", "glyph"):
+                assert _in_ink(_cut(frame, strip), colours["paper"], colours["accent"], colours["ink"]) > 0.2, theme
+            else:
+                assert _is(_cut(frame, strip, -2), colours["accent"], 24 if theme == "ink" else 4) > 0.98, theme
+            _lab(p, "lab.k.strip.material = lab.k.hot")
+        assert p.messages == [], p.messages
+    finally:
+        p.close()
+
+
+# --------------------------------------------------------------------------- the second example: "Find it in ten looks"
+
+
+@pytest.fixture(scope="module")
+def drawers(tmp_path_factory) -> Path:
+    """The example about a software claim as shipped (the starter with examples/drawers laid over it), built with the
+    workspace's Vite."""
+    return _vite_build(_project(tmp_path_factory.mktemp("drawers"), DRAWERS))
+
+
+@pytest.fixture(scope="module")
+def film(tmp_path_factory) -> Path:
+    """The example film as shipped (the starter with examples/film laid over it), built with the workspace's Vite."""
+    return _vite_build(_project(tmp_path_factory.mktemp("film"), FILM))
+
+
+def _shown(frame: np.ndarray) -> float:
+    """How much of a picture shows something, as check_site measures it when it names a deck's frame that is mostly
+    empty (``canvas_content``: what differs from the picture's commonest colour, at an eighth of its size)."""
+    from PIL import Image
+
+    from antigravity3d.deliver.site_check import canvas_content
+
+    png = io.BytesIO()
+    Image.fromarray(frame.astype(np.uint8)).save(png, "PNG")
+    return canvas_content(png.getvalue())
+
+
+@pytest.mark.browser
+@pytest.mark.parametrize("viewport", [DESKTOP, PHONE], ids=["desktop", "phone"])
+def test_the_drawers_example_boots_and_every_beat_changes_the_picture_and_fills_a_sixth_of_the_frame(browser, drawers, viewport) -> None:
+    p = Page(browser, drawers, viewport=viewport)
+    try:
+        state = p.open()
+        assert state["mode"] == "webgl", state
+        assert [(s["id"], s["beats"]) for s in state["scenes"]] == _html_scenes(DRAWERS / "index.html") == [("cabinet", 2), ("halving", 3)]
+        info = state["info"]
+        assert (info["scene"], info["beat"], info["form"], info["theme"], info["layout"], info["treatment"]) == ("cabinet", 0, "deck", "paper", "left", "grade"), info
+        frames, infos = {}, {}
+        for scene, beat in _beats(p):
+            frames[scene, beat], infos[scene, beat] = _go(p, scene, beat)
+        order = list(frames)
+        # Every beat is a picture of its own: a slide whose picture stands still is a slide of words.
+        change = {after: round(_differs(frames[before], frames[after]), 3) for before, after in zip(order, order[1:])}
+        assert min(change.values()) > 0.02, change
+        # Its subject is large in the frame, at both shapes: check_site names a deck's frame "mostly empty" under a
+        # tenth, and an example is what a deck is copied from, so it stands well clear of that.
+        shown = {k: round(_shown(f), 3) for k, f in frames.items()}
+        assert min(shown.values()) >= 1 / 6, shown
+        # And its colour means something: what is still in play is in the accent. All of the cabinet at first; after
+        # the first look half as much of the picture; after four looks little of it. The halving is seen, not said.
+        accent = {k: float(_hue_of(f, _tokens(p)["accent"]).mean()) for k, f in frames.items()}
+        assert 0.4 < accent["cabinet", 1] / accent["cabinet", 0] < 0.65 and accent["halving", 0] < 0.2 * accent["cabinet", 0], accent
+        assert not [u for u in p.requested if not u.startswith("http://film.test")], p.requested
+        assert p.messages == [], p.messages
+        print(f"shows {shown}; changes {change}; draw calls { {k: i['calls'] for k, i in infos.items()} }; triangles "
+              f"{ {k: i['triangles'] for k, i in infos.items()} }")
+    finally:
+        p.close()
+
+
+@pytest.mark.browser
+def test_both_examples_run_in_all_five_themes_without_a_message(browser, drawers, film) -> None:
+    # The deck takes each theme's look: every beat is drawn in it, and the picture is that theme's own.
+    p = Page(browser, drawers)
+    try:
+        p.open()
+        pictures = {}
+        for theme, treatment in zip(THEMES, ["grade", "grade", "poster", "halftone", "glyph"]):
+            info = _theme(p, theme)
+            assert (info["theme"], info["treatment"]) == (theme, treatment), info
+            for scene, beat in _beats(p):
+                assert p.page.evaluate(f"__story.go('{scene}', {beat})")["theme"] == theme
+            pictures[theme] = _frame(p)  # the last beat: one drawer in the accent in a cabinet in the shade
+            assert _shown(pictures[theme]) > 0.01, theme  # check_site's floor: under it a picture shows nothing
+        for a, b in [(a, b) for i, a in enumerate(THEMES) for b in THEMES[i + 1:]]:
+            assert _changed(pictures[a], pictures[b]) > 0.2, (a, b)
+        assert p.messages == [], p.messages
+    finally:
+        p.close()
+    # The film keeps its own treatment and its own two inks, whatever theme the page round it takes.
+    p = Page(browser, film)
+    try:
+        assert p.open()["info"]["theme"] == "ink"
+        for theme in THEMES:
+            info = _theme(p, theme)
+            assert (info["theme"], info["treatment"]) == (theme, "halftone"), info
+            for scene, beat in _beats(p):
+                assert p.page.evaluate(f"__story.go('{scene}', {beat})")["theme"] == theme
+            # (the picture's box ends part of a pixel below the picture: its last row shows the page under it)
+            frame = _go(p, "room", 0)[0][:-1]
+            assert _shown(frame) > 0.01 and _off_inks(frame, "0b0f17", ["efe4cb"]) < 0.01, theme
         assert p.messages == [], p.messages
     finally:
         p.close()
