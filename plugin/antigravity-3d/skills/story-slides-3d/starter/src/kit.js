@@ -84,7 +84,7 @@ export const box = (w, h, d, material, x = 0, y = 0, z = 0) => part(new THREE.Bo
 // What a block costs: 108, 300 or 972 triangles by those steps (a kit.box is 12), and as many again in the shadow
 // pass. For the parts of a set that is nothing. For hundreds drawn as instances it is the whole frame: a thousand
 // drawers turned in two steps were 600,000 triangles. So give what is instanced a bevel of a tenth of its smallest
-// side or less (the default is one), and make what never shows an edge a kit.box.
+// side or less (the default bevel is one such), and make what never shows an edge a kit.box.
 export function block(w, h, d, material, x = 0, y = 0, z = 0, { bevel = null } = {}) {
   const least = Math.min(w, h, d), radius = Math.min(bevel ?? least / 20, least / 2);
   const steps = radius <= least / 10 ? 1 : radius <= least / 4 ? 2 : 4;
