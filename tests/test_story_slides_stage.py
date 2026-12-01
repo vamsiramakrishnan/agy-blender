@@ -11,7 +11,14 @@ Three things are held here (the contract, story/CONTRACT2.md, sections 2 to 5):
 - **worlds, travel and the mechanisms**, on a small lab story this file lays over a copy of the starter: a world is
   built once; between two of its scenes the picture is not cut, the camera travels (at 0 the leaving scene's picture,
   at 1 the arriving scene's first state, between them a camera strictly between the two, one scene drawn per frame);
-  and each of the six mechanisms is posed and gives its number back.
+  and each of the six mechanisms is posed and gives its number back;
+- **what makes a part say what it is** (story/CONTRACT3.md, part K), on the same lab: a label shows its text in the
+  page's faces and the theme's colours and follows a change of theme; a block has rounded edges and a glow is its
+  colour whatever the light; the rows of ``lines`` are posed absolutely, and each of its four poses changes the
+  picture;
+- **the second example**, "Find it in ten looks" (``examples/drawers``, laid over a copy of the starter as the film
+  is): its numbers follow from its premises and the page shows them, every beat changes the picture and shows
+  something in a sixth of the frame or more, and it and the film run in all five themes without a console message.
 
 Built and served as in ``tests/test_story_slides_starter.py`` (whose helpers this file uses); the browser tests skip
 without Playwright's browser or a workspace with Vite and three.js.
@@ -31,7 +38,9 @@ import numpy as np
 import pytest
 from test_story_slides_starter import (  # noqa: F401  (browser is a fixture)
     DESKTOP,
+    FILM,
     PHONE,
+    SKILL,
     SMALL,
     STARTER,
     Page,
@@ -45,6 +54,7 @@ from test_story_slides_starter import (  # noqa: F401  (browser is a fixture)
     browser,
 )
 
+DRAWERS = SKILL / "examples" / "drawers"  # the example about a software claim: laid over a copy of the starter
 THEMES = ["paper", "ink", "poster", "halftone", "glyph"]
 MECHANISMS = ["field", "frame", "ruler", "stack", "streams", "bars", "lines"]
 # The deck as the contract's table gives it: scene, layout, heading (its tag and whether it is a kicker), and the
@@ -82,7 +92,7 @@ def _sections(page: Path) -> list[dict]:
     for m in re.finditer(r'<section data-scene="([a-z0-9-]+)"(?: data-layout="(\w+)")?(?: class="[\w -]+")?>(.*?)</section>', page.read_text(), re.S):
         head = re.search(r'<(h[12])( class="kicker")?>(.*?)</h[12]>', m.group(3), re.S)
         beats = []
-        for b in re.finditer(r"<div data-beat>(.*?)</div>", m.group(3), re.S):
+        for b in re.finditer(r'<div data-beat(?:="\w+")?>(.*?)</div>', m.group(3), re.S):
             beats.append([_text(p) for p in re.findall(r"<p[^>]*>(.*?)</p>", b.group(1), re.S)])
         out.append({"id": m.group(1), "layout": m.group(2), "head": (head.group(1), bool(head.group(2)), _text(head.group(3))),
                     "beats": beats, "markup": m.group(3)})
@@ -179,6 +189,85 @@ def test_the_decks_numbers_follow_from_its_premises_and_the_page_shows_them() ->
     for used in ("premises.side.value", "premises.water.value", "premises.rise.value", "derived.cube.value",
                  "derived.fall.value", "derived.drops.value"):
         assert f"facts.{used}" in sky, used
+
+
+def _looks(drawers: int, wanted: int) -> list[tuple[int, int]]:
+    """A binary search for one drawer of a sorted run, as the example makes it: each look opens the middle drawer of
+    what is in play (of two middle drawers the later) and rules out that drawer and every drawer on the wrong side of
+    it. (the drawer opened, how many are in play after it) for each look; the last one finds the drawer."""
+    lo, hi, out = 1, drawers, []
+    while True:
+        at = (lo + hi + 1) // 2
+        lo, hi = (at + 1, hi) if wanted > at else (lo, at - 1) if wanted < at else (at, at)
+        out.append((at, hi - lo + 1))
+        if at == wanted:
+            return out
+
+
+def test_the_drawers_example_holds_its_files_and_its_numbers_follow_from_its_premises() -> None:
+    names = {p.relative_to(DRAWERS).as_posix() for p in DRAWERS.rglob("*") if p.is_file()}
+    # what the example brings: its page, its facts, its story, its world and its two scenes; the engine, the kit and
+    # the mechanisms are the starter's
+    assert names == {"index.html", "facts.json", "src/story.js", "src/worlds/room.js", "src/scenes/cabinet.js",
+                     "src/scenes/halving.js"}, names
+    page = (DRAWERS / "index.html").read_text()
+    assert '<html lang="en" data-story-theme="paper">' in page
+    sections = _sections(DRAWERS / "index.html")
+    assert [(s["id"], s["layout"], len(s["beats"])) for s in sections] == [("cabinet", "left", 2), ("halving", "left", 3)]
+    for section in sections:
+        assert section["head"][2] and all(beat and all(beat) for beat in section["beats"]), section["id"]  # words on every beat
+        assert section["markup"].count("<aside data-notes>") == len(section["beats"]), section["id"]       # and a note
+        # one claim a slide: the words are few (the notes carry what is said aloud)
+        assert max(len(line.split()) for beat in section["beats"] for line in beat) <= 14, section["id"]
+    story = (DRAWERS / "src" / "story.js").read_text()
+    assert "form: 'deck'" in story and "worlds: { room }" in story
+    assert re.search(r"scenes: \[(.*)\]", story).group(1).split(", ") == [s["id"] for s in sections]
+    assert "treatment:" not in story.split("export const film")[1], "the deck's look is the theme's"
+    for section in sections:
+        src = (DRAWERS / "src" / "scenes" / f"{section['id']}.js").read_text()
+        assert f"id: '{section['id']}'" in src and "world: 'room'" in src and "enterWith" not in src, section["id"]
+        assert len(re.findall(r"\{ dur: [\d.]+, hold: [\d.]+ \}", src)) == len(section["beats"]), section["id"]
+    room = (DRAWERS / "src" / "worlds" / "room.js").read_text()
+    for path in [DRAWERS / "src" / "worlds" / "room.js", *(DRAWERS / "src" / "scenes").glob("*.js")]:
+        src = path.read_text()
+        assert "Math.random" not in src and "Date.now" not in src and "performance.now" not in src, path.name
+        # painted and lit by the theme only, so it can be shown in any theme
+        assert not re.search(r"kit\.(mat|spot)\(|#[0-9a-fA-F]{6}\b|new THREE\.\w*Light\(", src), path.name
+    # the parts that say what they are: rounded blocks, labels, a glow, lines of text
+    for used in ("kit.block(", "kit.label(", "kit.glow(", "lines(kit, "):
+        assert used in room, used
+
+    # the numbers: a thousand drawers, one wanted; the looks and what each leaves follow from a search for it
+    facts = json.loads((DRAWERS / "facts.json").read_text())
+    p, d = facts["premises"], facts["derived"]
+    drawers, wanted = p["drawers"]["value"], p["wanted"]["value"]
+    looks = _looks(drawers, wanted)
+    assert (drawers, len(looks), looks[-1]) == (1000, 10, (wanted, 1))
+    assert d["looks"]["value"] == len(looks) and d["left"]["value"] == [left for _, left in looks[:-1]]
+    # no drawer takes more looks, and the page's reason holds: halved that many times a thousand is under one
+    assert max(len(_looks(drawers, n)) for n in range(1, drawers + 1)) == d["looks"]["value"]
+    assert drawers / 2 ** d["looks"]["value"] < 1 <= drawers / 2 ** (d["looks"]["value"] - 1)
+    assert p["drawers"]["said"] == "A thousand drawers" and d["looks"]["said"] == "ten looks"
+    # the page: every number names its source, and shows what the source holds
+    article = page.split('<article id="story"', 1)[1].split("</article>", 1)[0]
+    sourced = re.findall(r'<(\w+)[^>]*data-src="facts\.json#(/[\w/]+)"[^>]*>(.*?)</\1>', article, re.S)
+    assert len(sourced) == 4, sourced
+    for _tag, pointer, shown in sourced:
+        value = facts
+        for key in pointer.strip("/").split("/"):
+            value = value[key]
+        shown = _text(shown)
+        if isinstance(value, str):
+            assert shown == value, (pointer, shown)
+        else:
+            assert [float(n) for n in re.findall(r"\d+(?:\.\d+)?", shown)] == [float(value)], (pointer, shown)
+    bare = re.sub(r"<aside data-notes>.*?</aside>", "", re.sub(r'<(\w+)[^>]*data-src=[^>]*>.*?</\1>', "", article, flags=re.S), flags=re.S)
+    assert not re.search(r"\d", _text(bare)), "a number in the deck's words that names no source"
+    # and the stage is built from the same file: it counts its own looks, and refuses a file that states another number
+    assert "import facts from '../../facts.json'" in room
+    for used in ("premises.drawers.value", "premises.wanted.value", "derived.looks.value"):
+        assert f"facts.{used}" in room, used
+    assert "throw new Error(`facts.json says" in room
 
 
 # --------------------------------------------------------------------------- in a browser
@@ -371,6 +460,7 @@ LAB_PAGE = """
     <section data-scene="b"><h2>B</h2><div data-beat><p>The second place.</p></div><div data-beat><p>A step in it.</p></div></section>
     <section data-scene="m"><h2>Bench</h2><div data-beat><p>Six mechanisms on a bench.</p></div></section>
     <section data-scene="c"><h2>C</h2><div data-beat><p>The world again, entered through a cut.</p></div></section>
+    <section data-scene="k"><h2>Kit</h2><div data-beat><p>Labels, a block, a glow, lines of text.</p></div></section>
 """
 LAB = {
     "src/story.js": """
@@ -379,7 +469,8 @@ import a from './scenes/a.js';
 import b from './scenes/b.js';
 import m from './scenes/m.js';
 import c from './scenes/c.js';
-export const film = { title: 'Lab', form: 'deck', worlds: { bench }, scenes: [a, b, m, c] };
+import k from './scenes/k.js';
+export const film = { title: 'Lab', form: 'deck', worlds: { bench }, scenes: [a, b, m, c, k] };
 """,
     # A world: a plain, a block painted `lit`, a marker painted `accent`, the theme's light. Built once.
     "src/worlds/bench.js": """
@@ -466,13 +557,42 @@ export default {
   },
 };
 """,
+    # A set of its own for what makes a part say what it is: four labels (letters alone, on a plate, in the display
+    # face, two lines), two blocks, a glowing strip and a page of lines. Its update places the camera and poses
+    # nothing: a test poses the parts itself and asks for the picture. The air is clear (a far reach), so a colour
+    # that is not lit reaches the picture exactly.
+    "src/scenes/k.js": """
+import * as THREE from 'three';
+import { lines } from '../mechanisms/lines.js';
+export default {
+  id: 'k', beats: [{ dur: 1, hold: 1 }],
+  async create(kit) {
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+    const rig = kit.rig(scene, { shadow: 1024, reach: 9000, height: 4 });
+    const plain = kit.label('1 km', { height: 0.5 }), plate = kit.label('drawer 500', { height: 0.5, ground: 'accent' });
+    const title = kit.label('Display', { height: 0.5, face: 'display', ground: 'lit' });
+    const two = kit.label('two lines\\ncentred', { height: 0.3, ground: 'shade', align: 'center' });
+    plain.position.set(-3.6, 3.7, 0); plate.position.set(1.2, 3.7, 0); title.position.set(-3.2, 2.7, 0); two.position.set(-3.4, 1.7, 0);
+    const lit = kit.paint('lit'), block = kit.block(1.2, 0.8, 0.6, lit, -4, 0.4, 0, { bevel: 0.1 }), slab = kit.block(1, 0.5, 0.25, lit, -2.6, 0.25, 0);
+    const glow = kit.glow('accent'), hot = kit.glow('lit', { strength: 1.5 }), strip = kit.block(2, 0.3, 0.2, glow, -1.6, 2.7, 0);
+    const page = lines(kit, { rows: ['GET /index.html 200', 'GET /app.js 200', 'POST /login 401', 'GET /favicon.ico 404', 'retry in 2 s',
+      'POST /login 200', 'GET /me 200', 'done'], width: 3.2, rowHeight: 0.26, gap: 0.07 });
+    page.group.position.set(0.6, 2.9, 0);
+    scene.add(rig.plain(100), plain, plate, title, two, block, slab, strip, page.group);
+    await kit.faces();
+    (window.__lab ??= {}).k = { kit, plain, plate, title, two, lit, block, slab, glow, hot, strip, page };
+    return { scene, camera, update() { camera.position.set(0, 2.2, 9.5); camera.lookAt(0, 2.1, 0); rig.cover(0, 0, 0, 6); } };
+  },
+};
+""",
 }
 
 
 @pytest.fixture(scope="module")
 def lab(tmp_path_factory) -> Path:
-    """The starter with this file's lab story laid over it: a world of two scenes (and a third entered by a cut), and
-    a bench of the six mechanisms. The engine, the kit and the page's script are the starter's own."""
+    """The starter with this file's lab story laid over it: a world of two scenes (and a third entered by a cut), a
+    bench of the six mechanisms, and a set of labels, blocks, a glow and lines. The engine, the kit and the page's
+    script are the starter's own."""
     project = _project(tmp_path_factory.mktemp("lab"))
     page = project / "index.html"
     head, rest = page.read_text().split('<article id="story"', 1)
@@ -521,7 +641,7 @@ def test_a_world_is_built_once_and_the_camera_travels_between_its_scenes(browser
     p = Page(browser, lab)
     try:
         state = p.open()
-        assert state["mode"] == "webgl" and [s["id"] for s in state["scenes"]] == ["a", "b", "m", "c"], state
+        assert state["mode"] == "webgl" and [s["id"] for s in state["scenes"]] == ["a", "b", "m", "c", "k"], state
         assert _lab(p, "lab.worlds") == 1  # three scenes name it
         leaving, at_a = _go(p, "a", 0)
         arriving, at_b = _go(p, "b", 0)
