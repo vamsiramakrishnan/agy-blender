@@ -1262,6 +1262,29 @@ def test_a_page_of_no_lines_is_built_and_posed_like_any_other_and_draws_nothing(
         p.close()
 
 
+@pytest.mark.browser
+def test_lines_refuses_a_colour_the_theme_has_not_as_the_kit_does(browser, lab) -> None:
+    p = Page(browser, lab)
+
+    def made(call: str) -> str:
+        """'made', or what the call threw."""
+        return _lab(p, f"(({{ kit, lines }}) => {{ try {{ {call}; return 'made'; }} catch (e) {{ return e.message; }} }})(lab.k)")
+
+    try:
+        p.open()
+        # A colour is named by a word, and a word is misspelt. Every entry of the kit that takes one says so where
+        # it was written; a page of lines that took 'inc' for its type without a word would be set in a colour
+        # nobody chose (and with paint: 'lit2', white), and the deck's author would look for the fault in the theme.
+        assert made("kit.paint('inc')") == 'no theme colour "inc"'
+        for options, wrong in [("ink: 'inc'", "inc"), ("paint: 'lit2'", "lit2"), ("paint: 'lit2', ink: 'ink'", "lit2"), ("mark: 'acent'", "acent"),
+                               ("mark: 'acent', ink: 'ink'", "acent")]:
+            assert made(f"lines(kit, {{ rows: ['a', 'b'], {options} }})") == f'no theme colour "{wrong}"', options
+        assert made("lines(kit, { rows: ['a', 'b'], paint: 'shade', ink: 'paper', mark: 'accent-2' })") == "made"  # what the theme has is taken
+        assert p.messages == [], p.messages
+    finally:
+        p.close()
+
+
 # What a block is made of, as numbers: its bounds' size and their middle, how many points it has, how many of them
 # lie on an edge of its bounds (on two of their faces at once), how far short of the bounds' edges its flat front
 # stops, where it stands, and whether it casts and takes shadow.

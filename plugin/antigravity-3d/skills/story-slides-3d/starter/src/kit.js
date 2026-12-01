@@ -38,7 +38,10 @@ function tint(p) {
   if (p.strength != null) p.material.color.multiplyScalar(p.strength);
   if ('roughness' in p.material) p.material.roughness = p.roughness ?? theme.roughness;
 }
-const known = (token) => { if (!(token in theme.colours)) throw new Error(`no theme colour "${token}"`); return token; };
+// The name of a theme colour, or an error that says it is none. Every entry that takes a colour by name asks this
+// first, so a misspelt name fails where it was written and not as a wrong colour on the screen. A mechanism that
+// colours its own instances asks it too (mechanisms/lines.js).
+export const known = (token) => { if (!(token in theme.colours)) throw new Error(`no theme colour "${token}"`); return token; };
 
 // A surface in a theme colour: 'lit' (what sets are made of: in the light it is the theme's lit colour, out of it the
 // shade), 'shade', 'accent' (the thing the story follows), 'accent-2', 'paper', 'paper-2', 'ink', 'muted'. It follows

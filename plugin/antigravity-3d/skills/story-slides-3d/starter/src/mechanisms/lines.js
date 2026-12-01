@@ -13,10 +13,12 @@ const ease = (u) => u * u * (3 - 2 * u);
 
 // lines(kit, { rows, width, rowHeight, gap, paint, ink, mark }): `rows` are the strings, one a row, up to about 60;
 // width, rowHeight and gap (between two rows) in metres; `paint` the rows' theme colour, `mark` a marked row's, `ink`
-// the type's (when left out, whichever of the theme's ink and paper reads on the row: kit.legible). The type is as
-// large as the row allows, and smaller when the longest row would not fit the width: keep rows short.
+// the type's (when left out, whichever of the theme's ink and paper reads on the row: kit.legible); a name the theme
+// has not is refused, as kit.paint refuses it. The type is as large as the row allows, and smaller when the longest
+// row would not fit the width: keep rows short.
 export function lines(kit, { rows, width = 3, rowHeight = 0.2, gap = 0.06, paint = 'lit', ink = null, mark = 'accent' } = {}) {
   const n = rows.length, pitch = rowHeight + gap, deep = rowHeight * 0.3;
+  kit.known(paint); kit.known(mark); if (ink) kit.known(ink);
   // Room for one row at least, as bars.js keeps room for a bar: with no rows (the second page of a list still short
   // enough for one) the page is built and posed like any other and draws nothing, where a throw fails its world.
   const room = Math.max(n, 1);
