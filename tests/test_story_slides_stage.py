@@ -934,8 +934,9 @@ def _hue_of(frame: np.ndarray, colour: str, least: float = 40) -> np.ndarray:
 
 def _label(p: Page, name: str) -> dict:
     """One of the lab's labels as it is now: its size in metres, how many pixels wide its texture is, its type's
-    colour 'rrggbb', and its place in the picture."""
-    return _lab(p, f"(({{ userData: u, material: m }}) => ({{ width: u.width, height: u.height, texels: m.map.image.width, type: m.color.getHexString(),"
+    colour 'rrggbb', whether it casts a shadow, and its place in the picture."""
+    return _lab(p, f"(({{ userData: u, material: m, castShadow }}) => ({{ width: u.width, height: u.height, texels: m.map.image.width,"
+                   f" type: m.color.getHexString(), casts: castShadow,"
                    f" place: lab.k.place(lab.k.{name}, -u.width / 2, -u.height / 2, 0, u.width / 2, u.height / 2, 0) }}))(lab.k.{name})")
 
 
@@ -1007,6 +1008,7 @@ def test_a_label_is_its_words_in_the_pages_type_on_a_plate_as_large_as_they_are(
             type_, on = (_reads_on(colours, ground), colours[ground]) if ground else (colours["ink"], colours["paper"])
             assert label["type"] == type_, (name, label["type"])
             assert _is(part, type_, 4) > 0.02 and _off_inks(part, on, [type_]) < 0.01, name
+            assert not label["casts"], name  # a sign turned to the camera, the light behind it, would lay a slab of shadow on the set
             if ground:
                 # the plate is as large as the label says it is: it fills its place in the picture and ends there
                 assert _is(part, on, 4) > 0.7, name
