@@ -381,8 +381,9 @@ function faceOf(face, weight) {
 // on black, of which the texture keeps one channel, how much of each pixel the type covers. So type costs a quarter
 // of a picture's memory, and takes its colours from its material (typeMaterial), which follow the theme without a
 // redraw. `draw` runs now, again when a change of theme sets the face in another family, and again when a face the
-// browser was still fetching arrives: until then the type stands in the next face of the page's stack. `sample` is
-// the text, which tells the browser which part of a face is needed.
+// browser was still fetching arrives: until then the type stands in the next face of the page's stack, and then the
+// engine is asked for a frame (it draws only while something moves, and a held beat would keep showing the stand-in).
+// `sample` is the text, which tells the browser which part of a face is needed.
 const awaited = new Set(); // faces asked for and not here yet
 function typed(face, weight, sample, draw) {
   const canvas = document.createElement('canvas'), g = canvas.getContext('2d');
@@ -409,7 +410,7 @@ function typed(face, weight, sample, draw) {
     // the stack's next face.)
     const here = new Set([...document.fonts].filter((f) => f.status === 'loaded'));
     const arrival = document.fonts.load(font, sample)
-      .then((faces) => { if (drawn === now.key && faces.some((f) => !here.has(f))) paint(now); }, () => {})
+      .then((faces) => { if (drawn === now.key && faces.some((f) => !here.has(f))) { paint(now); again(); } }, () => {})
       .finally(() => awaited.delete(arrival));
     awaited.add(arrival);
   };
@@ -574,9 +575,12 @@ export async function prop(name, { standIn } = {}) {
     return fallback();
   }
 }
-// The renderer a loader may need (for compressed textures); film.js sets it before any scene is created.
-let renderer = null, light = false;
-export const useRenderer = (r, { light: l = false } = {}) => { renderer = r; light = l; };
+// What the engine hands the kit before any scene is created (film.js): the renderer, which a loader may need (for
+// compressed textures); whether frames are drawn light here; and `again`, which asks the engine for one more frame.
+// The engine draws only while something moves, so when what the kit has drawn changes with no move of the viewer's
+// (type set again because its face has only now arrived) the kit must say so, or the old picture stays up.
+let renderer = null, light = false, again = () => {};
+export const useRenderer = (r, { light: l = false, again: a = () => {} } = {}) => { renderer = r; light = l; again = a; };
 
 // Fits a subject `width` x `height` metres into the frame: sets the camera's field of view for the picture's shape
 // (wider in portrait, so a phone does not crop the subject to a slit) and returns the distance at which the subject

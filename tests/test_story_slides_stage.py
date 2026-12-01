@@ -1082,6 +1082,43 @@ def test_a_label_follows_the_theme_and_its_type_reads_on_its_plate_in_every_them
         p.close()
 
 
+@pytest.mark.browser
+def test_a_face_that_arrives_late_brings_a_frame_though_the_beat_is_held(browser, lab) -> None:
+    # A face for the test to keep back: one of the build's own that has Latin letters, under a name of its own.
+    face = next((f for f in sorted((lab / "assets").glob("*.woff2")) if "-latin-" in f.name and "-ext-" not in f.name), None)
+    if face is None:
+        pytest.skip("this workspace has no font packages: the page has no face that could come late")
+    p = Page(browser, lab)
+    held = []
+    p.ctx.route("**/late-face.woff2", lambda route: held.append(route))  # its request waits until the test lets it through
+    try:
+        p.open()
+        _lab(p, "lab.k.kit.faces()")
+        p.page.add_style_tag(content='@font-face { font-family: "Late"; src: url("./late-face.woff2") format("woff2"); }'
+                                     ' html[data-story-theme="ink"] { --font-display: "Late", serif; }')
+        _go(p, "k", 0)  # a beat shown and held: nothing moves, so nothing is drawn
+        # In this theme the page sets its display type in the face that is kept back, and the label in that face is
+        # drawn in the stack's next one meanwhile. (No photograph here: the browser will not take one while a face
+        # is on its way.)
+        with p.page.expect_request("**/late-face.woff2"):
+            assert _theme(p, "ink")["theme"] == "ink"
+        stood_in, drawn = _label(p, "title")["width"], p.info()["frames"]
+        for route in held:
+            route.fulfill(status=200, body=face.read_bytes(), headers={"content-type": "font/woff2"})
+        # The face is there, the kit has set the label again in it (another face: another width), and two frames'
+        # time has passed: with no move of the viewer's, the engine has drawn again. It draws only while something
+        # moves, so a label that changed by itself would otherwise show the stand-in face until the next key: on a
+        # slow host, for the whole first slide of a talk.
+        after = p.page.evaluate("document.fonts.load('600 16px Late', 'Display').then(() => window.__lab.k.kit.faces())"
+                                ".then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(__story.info().frames)))))")
+        assert abs(_label(p, "title")["width"] / stood_in - 1) > 0.02
+        assert after > drawn, "the face came, the label was set in it, and no frame was drawn"
+        assert _same(_frame(p), _go(p, "k", 0)[0])  # and what the screen shows is what a move would have brought
+        assert p.messages == [], p.messages
+    finally:
+        p.close()
+
+
 def _slots(p: Page, n: int) -> list[list[float]]:
     """Where the first n rows of the lab's page of lines are in the picture when nothing has moved them: a row's
     place whether or not a row is in it (the rows run from the page's origin downwards, a row and a gap apart)."""

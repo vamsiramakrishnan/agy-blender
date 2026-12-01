@@ -66,7 +66,6 @@ export async function createFilm({ film, story, caption, canvas, picture, treatm
   const gl = renderer.getContext(), named = gl.getExtension('WEBGL_debug_renderer_info');
   const wish = new URLSearchParams(canvas.ownerDocument.defaultView?.location.search ?? '').get('light');
   const light = wish === '1' || (wish !== '0' && /swiftshader|llvmpipe|softpipe|software/i.test(String(gl.getParameter(named ? named.UNMASKED_RENDERER_WEBGL : gl.RENDERER))));
-  kit.useRenderer(renderer, { light });
 
   // The theme is the page's: data-story-theme on <html>, read with the CSS as it stands. kit.paint and kit.rig take it
   // before any scene is built.
@@ -101,6 +100,10 @@ export async function createFilm({ film, story, caption, canvas, picture, treatm
   const pointer = { x: 0, y: 0 }, aim = { x: 0, y: 0 };
   const waiting = []; // resolvers for the next frame drawn
   const plays = [];   // resolvers for the current beat's end
+  // The kit is handed the renderer (a prop's loader may need it), how frames are drawn here, and a way to ask for one
+  // more frame: a frame is drawn only while something moves, and what the kit has drawn can change with no move at
+  // all (a label is set again when its face arrives, which on a slow host is after the slide is up).
+  kit.useRenderer(renderer, { light, again: () => { dirty = true; } });
 
   // A beat's progress and the scene's ambient time as the viewer sees them now.
   const pOf = (v) => (v.hold ? v.hold.p : still ? 1 : clamp01((clock() - v.beatAt) / dur(v.i, v.beat)));
