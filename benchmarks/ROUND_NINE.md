@@ -184,6 +184,26 @@ deck is still the more striking one, and three things in its sources say why.
 Against it stand the faults the judge names, and what the check finds: no page where WebGL is missing, and no
 source for any number.
 
+## What a review of this round's code found
+
+Before the round was closed an independent reader went through its new code, and the browser tests for the new pieces
+were written. Together they found eight faults. All are corrected in the same change, each with a test.
+
+- **The second example drew 650,000 triangles a frame.** A thousand drawers, drawn as instances, each had rounded
+  edges two pixels wide. A rounded block is now turned in as few steps as its outline needs, and the example draws
+  250,000 with no difference that can be seen. A test holds it under 300,000, and the guide says what a block costs.
+- **A label could be set in the wrong face, and stay so.** On a machine that has a font of the page's family name
+  installed, the browser said the page's face was there when it was still on its way. The second deck was
+  photographed on such a machine, so the labels in its frames are in the next mono face of the stack.
+- **A face that arrived late brought no frame.** The label was set again on its canvas, but the engine draws only
+  while something moves, so a held slide kept the stand-in.
+- **`lines` threw on a page of no rows, and took a colour name the theme does not have.**
+- **In the check, a sources folder that does not exist read "all match"**, because every fact was found in the site
+  instead. It is now refused before the site is opened.
+- **A deck checked by its URL, as a dev server serves it, still had every fact of its own file listed as broken.**
+  The site is now asked for that file.
+- **One `data-src` that no system can open lost the whole answer.** It is now one broken fact among the others.
+
 ## What is still open
 
 - **Pictures that act out the claim.** The first thing to build next, because it is the criterion that did not
@@ -200,5 +220,5 @@ source for any number.
 - **A prop is still slow.** 6.7 minutes for one against one script of 556 lines for four. The skill sends the
   agent to the session tools and does not mention the plugin's script mode.
 - **The comparison has one deck a side**, and a judge that in the second comparison follows the order it is shown.
-  It is enough to see the direction, not to size it.
+  It is enough to see the direction, not to size it. No deck has been made since the corrections of the review.
 - The owner's own corrections of the decks have not been given yet.
