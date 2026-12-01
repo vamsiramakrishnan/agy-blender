@@ -46,7 +46,7 @@ from test_story_slides_starter import (  # noqa: F401  (browser is a fixture)
 )
 
 THEMES = ["paper", "ink", "poster", "halftone", "glyph"]
-MECHANISMS = ["field", "frame", "ruler", "stack", "streams", "bars"]
+MECHANISMS = ["field", "frame", "ruler", "stack", "streams", "bars", "lines"]
 # The deck as the contract's table gives it: scene, layout, heading (its tag and whether it is a kicker), and the
 # words of each beat.
 DECK = [

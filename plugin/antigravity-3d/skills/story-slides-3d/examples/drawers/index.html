@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- Find it in ten looks, the example deck about a software claim (a binary search): these files are laid over a
+     copy of ../../starter (this page, facts.json, src/story.js, src/worlds/ and src/scenes/ take the place of the
+     cloud deck's). data-story-theme names the deck's theme: paper, ink, poster, halftone or glyph. -->
+<html lang="en" data-story-theme="paper">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Find it in ten looks</title>
+  <meta name="description" content="A short deck with one cabinet in it: a thousand drawers kept in order, and why ten looks find any card.">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <header class="strip">
+    <span class="mark">Find it in ten looks</span>
+    <!-- The count: main.js writes it as text, so it is read and checked like any other text. -->
+    <span class="count" id="count"></span>
+  </header>
+
+  <!-- The picture: decorative for assistive technology, the article below says everything. -->
+  <main class="picture" id="picture">
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <p class="loading" id="loading" role="status"></p>
+  </main>
+
+  <!-- Shown only when the pictures cannot play here (main.js, articleOnly): the article is then the whole page. -->
+  <p class="note" id="note" hidden>This browser cannot show the pictures, so here is the deck's text.</p>
+
+  <!-- The deck's text. One section per scene (a slide), in order; data-scene is the id src/scenes/<id>.js keys on.
+       Both slides are laid out `left`: the words are a column on the left and the cabinet has the rest of the frame
+       (on a phone the words lie under it). One data-beat per beat; aside data-notes is the speaker's note. The last
+       beat is marked swap: it clears the slide's earlier lines, so the figure stands alone under the heading.
+       Every number names where it is from: data-src points into facts.json, which the stage is built from too. -->
+  <article id="story" aria-live="polite">
+    <section data-scene="cabinet" data-layout="left">
+      <h1>Find it in <span data-src="facts.json#/derived/looks/said">ten looks</span></h1>
+      <div data-beat>
+        <p><span data-src="facts.json#/premises/drawers/said">A thousand drawers</span> of cards, in order by name. One card is yours.</p>
+        <aside data-notes>Let the lamp run the length of the cabinet. Then ask how many drawers they would open: most rooms say a few hundred.</aside>
+      </div>
+      <div data-beat>
+        <p>Open the middle drawer. Its label says which half to forget.</p>
+        <aside data-notes>The label reads Kelly, and Arden comes before Kelly. Half the cabinet is out, and nobody opened it.</aside>
+      </div>
+    </section>
+
+    <section data-scene="halving" data-layout="left">
+      <h2>Every look halves what is left</h2>
+      <div data-beat>
+        <p>Then the middle of what is left. And again.</p>
+        <aside data-notes>Say the numbers on the lamp as they come. The list on the desk keeps them: one row for every drawer opened.</aside>
+      </div>
+      <div data-beat>
+        <p>Until one drawer is left, and it is yours.</p>
+        <aside data-notes>Slow down here. The last looks are between neighbours: Allen, Anders, Archer, and then the card.</aside>
+      </div>
+      <div data-beat="swap">
+        <p class="big" data-src="facts.json#/derived/looks/value">10 looks</p>
+        <p class="source" data-src="facts.json#/derived/looks/from">1,000 halved ten times is less than one</p>
+        <aside data-notes>Count the rows on the desk. A million drawers would take twenty looks, a thousand million thirty: sorting once buys this for ever.</aside>
+      </div>
+    </section>
+  </article>
+
+  <nav class="controls" aria-label="Deck">
+    <!-- Optional: shows the deck in its next theme (the key t), for a presenter without a keyboard. -->
+    <button type="button" id="theme">Theme</button>
+    <button type="button" id="back">Back</button>
+    <button type="button" id="auto" aria-pressed="false">Auto</button>
+    <button type="button" id="next">Next</button>
+  </nav>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
