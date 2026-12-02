@@ -1,0 +1,11 @@
+{
+  "about": "Find it in ten looks: a thousand drawers of cards kept in order, and how many of them must be opened to find one card. The page quotes a `said` or shows a `value` (data-src on the element), and the stage is built from the same `value`s (src/worlds/room.js), so the words and the picture cannot disagree.",
+  "premises": {
+    "drawers": { "value": 1000, "said": "A thousand drawers", "note": "of cards, kept in order by name" },
+    "wanted": { "value": 47, "note": "the drawer the card is in: one of the 489 that take every one of the ten looks" }
+  },
+  "derived": {
+    "looks": { "value": 10, "said": "ten looks", "from": "1,000 halved ten times is less than one" },
+    "left": { "value": [500, 250, 125, 62, 30, 15, 7, 3, 1], "from": "a look rules out the drawer it opens and every drawer on the wrong side of it" }
+  }
+}

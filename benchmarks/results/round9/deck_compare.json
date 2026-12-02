@@ -1,0 +1,223 @@
+{
+ "kind": "story",
+ "criteria": [
+  "makes_its_case",
+  "shows_not_lists",
+  "every_beat_a_picture",
+  "one_look",
+  "words"
+ ],
+ "size": "desktop",
+ "repeats_per_order": 3,
+ "sites": {
+  "plugin": "f61db7c44726064b",
+  "stock": "f11b5175d8868c73"
+ },
+ "calls": [
+  {
+   "first": "stock",
+   "second": "plugin",
+   "rep": 2,
+   "frames": [
+    "f11b5175d8868c73",
+    "f61db7c44726064b"
+   ],
+   "error": "ClientError: 400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': 'pilot relay: spend limit: run share: 325909 used + 0 in flight + 99368 reserved > 402000', 'status': 'INVALID_ARGUMENT'}}"
+  },
+  {
+   "first": "stock",
+   "second": "plugin",
+   "rep": 0,
+   "frames": [
+    "f11b5175d8868c73",
+    "f61db7c44726064b"
+   ],
+   "verdict": {
+    "criteria": {
+     "makes_its_case": {
+      "winner": "1",
+      "reason": "Piece 1 builds a complete argument from the failing test problem (frames 2-3) through evidence containment, symbol lookups, and harness handoffs to a clear sidecar summary and install call (frames 25-27), whereas Piece 2 omits the crucial harness-stays-in-charge point."
+     },
+     "shows_not_lists": {
+      "winner": "1",
+      "reason": "Piece 1 directly visualizes code drift with labeled Python lines and relocating anchors (frames 10-12) and multi-harness routing (frames 19-21), while Piece 2's abstract blocks in frames 13-18 obscure what is actually happening."
+     },
+     "every_beat_a_picture": {
+      "winner": "1",
+      "reason": "Despite minor text collisions in Piece 1 (frames 10-12), Piece 2 leaves vast empty floor space in frames 4-5, collides text with 3D bars in frame 6, and pastes an opaque white box directly over its main subject in frames 22-23."
+     },
+     "one_look": {
+      "winner": "2",
+      "reason": "Piece 2 keeps one consistent cream grid, palette, and typographic system from frame 1 to 23, whereas Piece 1 abruptly alternates between warm cream rooms (frames 1-3, 10-15) and pitch-black voids (frames 4-9, 16-24)."
+     },
+     "words": {
+      "winner": "1",
+      "reason": "Piece 1 uses crisp, punchy headlines across frames 1-27 without awkward formatting, while Piece 2 resorts to raw evaluation file paths and broken line-wraps like '- > $0.92' and '- - pytest' in frames 20 and 23."
+     }
+    },
+    "overall": {
+     "winner": "1",
+     "reason": "Piece 1 delivers a much clearer, more engaging visual and verbal explanation of what Straitjacket does, why it matters, and how it fits alongside existing coding harnesses."
+    }
+   }
+  },
+  {
+   "first": "plugin",
+   "second": "stock",
+   "rep": 2,
+   "frames": [
+    "f61db7c44726064b",
+    "f11b5175d8868c73"
+   ],
+   "verdict": {
+    "criteria": {
+     "makes_its_case": {
+      "winner": "2",
+      "reason": "Piece 2 explicitly covers every part of the README promise\u2014including the sidecar architecture where your harness stays in charge in frame 25\u2014and brings all its physical metaphors back together on one desk in frames 25\u201327, whereas Piece 1 never explains the harness's role."
+     },
+     "shows_not_lists": {
+      "winner": "2",
+      "reason": "Piece 2 builds legible 3D mechanisms that enact each claim, such as shifting Python lines breaking an unanchored pointer in frames 10\u201312 and dominoes toppling on cache invalidation in frame 17, while Piece 1's abstract blocks and ribbons in frames 10\u201312 and 16\u201318 are hard to decode without the captions."
+     },
+     "every_beat_a_picture": {
+      "winner": "1",
+      "reason": "Piece 1 keeps its typography cleanly separated from its 3D stage across frames 1\u201321 (apart from a small overlap in frame 6), whereas Piece 2 lets headlines collide directly with 3D labels and code blocks in frames 10, 11, 12, 19, 20, and 27."
+     },
+     "one_look": {
+      "winner": "1",
+      "reason": "Piece 1 sustains a single calm architectural-model world with consistent cream lighting, grid, and palette from frame 1 to 23, whereas Piece 2 abruptly flips between cream-grid daylight and pitch-black space in frames 3\u20134, 9\u201310, 15\u201316, and 24\u201325."
+     },
+     "words": {
+      "winner": "1",
+      "reason": "Piece 1 uses spare, punchy sentences in one voice without clutter (like frames 7 and 16), while Piece 2 crowds its slides with HUD pills, overlines, subtitles, and 3D callout boxes that repeat the same numbers in frames 3, 8, and 11."
+     }
+    },
+    "overall": {
+     "winner": "2",
+     "reason": "Despite occasional text collisions and light-to-dark jumps, Piece 2 delivers a far clearer, richer, and more memorable talk that visually explains every part of what Straitjacket does and why it matters to a developer audience."
+    }
+   }
+  },
+  {
+   "first": "stock",
+   "second": "plugin",
+   "rep": 1,
+   "frames": [
+    "f11b5175d8868c73",
+    "f61db7c44726064b"
+   ],
+   "error": "ClientError: 400 INVALID_ARGUMENT. {'error': {'code': 400, 'message': 'pilot relay: spend limit: run share: 325909 used + 0 in flight + 99368 reserved > 402000', 'status': 'INVALID_ARGUMENT'}}"
+  },
+  {
+   "first": "plugin",
+   "second": "stock",
+   "rep": 0,
+   "frames": [
+    "f61db7c44726064b",
+    "f11b5175d8868c73"
+   ],
+   "verdict": {
+    "criteria": {
+     "makes_its_case": {
+      "winner": "2",
+      "reason": "Piece 2 builds a complete argument from the failing test problem (frame 2) through digests, anchoring, code navigation, caching, and cross-harness handoffs, explicitly answering the README's point that 'Your harness stays in charge' (frame 25) before returning to the failing test at the end (frames 26\u201327), whereas Piece 1 omits the harness-ownership point entirely."
+     },
+     "shows_not_lists": {
+      "winner": "2",
+      "reason": "Piece 2 makes concrete, legible 3D metaphors that enact each claim\u2014such as shifting code lines breaking an unanchored pointer versus a relocating clamp (frames 10\u201312), prefix-cache dominoes toppling (frame 17), and named harnesses routing through a central ledger (frames 19\u201321)\u2014whereas Piece 1's abstract blocks and slabs (frames 10\u201312, 16\u201318) are too generic to read without the text."
+     },
+     "every_beat_a_picture": {
+      "winner": "1",
+      "reason": "Piece 1 keeps its text in clear space beside distinct 3D subjects on every beat (except a minor line touch in frame 6), whereas Piece 2 repeatedly lets HTML headlines collide directly with 3D labels and geometry in frames 10, 11, 12, 19, 20, and 27, and shows nearly identical pictures in frames 22 and 23."
+     },
+     "one_look": {
+      "winner": "1",
+      "reason": "Piece 1 maintains one quiet, cohesive architectural-model world with consistent daylight, grid, palette, and typography from frame 1 to frame 23, while Piece 2 abruptly flips between cream-grid daylight scenes (frames 1\u20133, 10\u201315, 25\u201327) and pitch-black neon scenes (frames 4\u20139, 16\u201324)."
+     },
+     "words": {
+      "winner": "1",
+      "reason": "Piece 1 uses fewer, sharper sentences in one calm voice without UI clutter (e.g., frames 7, 10, 16), whereas Piece 2 crowds every frame with eyebrows, headlines, multi-item sub-captions, in-scene terminal callouts, and four corner HUD pills (e.g., frames 19\u201323)."
+     }
+    },
+    "overall": {
+     "winner": "2",
+     "reason": "Despite some text-over-3D collisions and light/dark background shifts, Piece 2 is a far more engaging, self-explanatory, and complete five-minute developer talk whose 3D metaphors vividly dramatize every part of what Straitjacket does and why it matters."
+    }
+   }
+  },
+  {
+   "first": "plugin",
+   "second": "stock",
+   "rep": 1,
+   "frames": [
+    "f61db7c44726064b",
+    "f11b5175d8868c73"
+   ],
+   "verdict": {
+    "criteria": {
+     "makes_its_case": {
+      "winner": "2",
+      "reason": "Piece 2 explicitly addresses all core README claims\u2014including that the harness stays in charge in frame 25\u2014and connects the opening failing test in frame 2 to the closing command in frame 27, whereas Piece 1 omits the harness boundary claim."
+     },
+     "shows_not_lists": {
+      "winner": "2",
+      "reason": "Piece 2 builds intelligible physical mechanisms like shifting Python lines with a relocating clamp in frames 10-12 and toppling cache blocks in frame 17, while Piece 1's abstract blocks in frames 10-12 require text to decipher."
+     },
+     "every_beat_a_picture": {
+      "winner": "1",
+      "reason": "Piece 1 keeps typography cleanly separated from the 3D subject across frames 1-21, whereas Piece 2 suffers from text colliding directly with 3D labels and code blocks in frames 10, 11, 12, 19, 20, and 27."
+     },
+     "one_look": {
+      "winner": "1",
+      "reason": "Piece 1 maintains a unified isometric laboratory aesthetic from frame 1 to 23, while Piece 2 abruptly alternates between cream grids and pitch-black voids across frames 3-4, 9-10, and 15-16."
+     },
+     "words": {
+      "winner": "1",
+      "reason": "Piece 1 uses concise, unadorned statements from frames 1 to 23 without clutter, whereas Piece 2 crowds frames like 19, 22, and 23 with extra UI pills, badges, and dot-separated keyword lists."
+     }
+    },
+    "overall": {
+     "winner": "2",
+     "reason": "Despite occasional text-overlap and background shifts, Piece 2 better fulfills the request for a vivid, non-boring metaphorical stage that clearly communicates every essential part of what Straitjacket does and why it matters."
+    }
+   }
+  }
+ ],
+ "aggregate": {
+  "plugin vs stock": {
+   "votes": {
+    "makes_its_case": {
+     "stock": 4
+    },
+    "shows_not_lists": {
+     "stock": 4
+    },
+    "every_beat_a_picture": {
+     "plugin": 3,
+     "stock": 1
+    },
+    "one_look": {
+     "plugin": 4
+    },
+    "words": {
+     "plugin": 3,
+     "stock": 1
+    },
+    "overall": {
+     "stock": 4
+    }
+   },
+   "calls": 4,
+   "result": {
+    "makes_its_case": "stock",
+    "shows_not_lists": "stock",
+    "every_beat_a_picture": "plugin",
+    "one_look": "plugin",
+    "words": "plugin",
+    "overall": "stock"
+   }
+  }
+ },
+ "model": "gemini-4-carbon",
+ "thinking": "low"
+}

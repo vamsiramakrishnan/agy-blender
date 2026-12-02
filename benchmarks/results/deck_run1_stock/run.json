@@ -1,0 +1,121 @@
+{
+ "arm_name": "stock",
+ "arm": "A",
+ "model": "gemini-4-neon",
+ "share_tokens": 30000000,
+ "share_images": 0,
+ "wall_s_limit": 21600,
+ "limits": {
+  "max_model_calls": 450,
+  "max_tool_calls": 1400
+ },
+ "offline": false,
+ "seed": {
+  "project_name": "straitjacket",
+  "project_digest": "88eac6893f55783a10d3d1f4e938ec674832bd7669be6618fb6662dc110a99cd",
+  "project_git_commit": "50f8e60ff56e31feb34f07852968f3e733465f83",
+  "project_git_dirty": false,
+  "notes_digest": "124ea158253431b7754a720902c4a289ba9b339d7191d0d553fd2d7190ffe24e",
+  "package_json_sha256": "fee6abe19306e916b04d19dadfb07430d068be68e1dc7055e52c5dd5413811db",
+  "lockfile_sha256": "1ed2b68bcecda322e9fb75bda6ce8bdce0ba4bea20d3457c36fcb48c8f1a823b",
+  "packages_installed": 180,
+  "packages_how": "copied from <packages>/node_modules",
+  "task_sha256": "4a8dd1b2d983c738b1f5dede0b1f47f9c0b25c43f49d99b5473774499e0dc757"
+ },
+ "options": {
+  "model": "gemini-4-neon",
+  "sdk_output_cap": true,
+  "limits": {
+   "max_model_calls": 450,
+   "max_tool_calls": 1400
+  },
+  "node_dir": "/opt/node22",
+  "browsers": true,
+  "deliverable": "site/index.html",
+  "approve_installs": true
+ },
+ "command": [
+  "site_task.py",
+  "run",
+  "--live",
+  "--arm",
+  "stock",
+  "--project",
+  "<project checkout>",
+  "--project-name",
+  "straitjacket",
+  "--notes",
+  "<notes>",
+  "--packages",
+  "<packages>",
+  "--task",
+  "<local-path>",
+  "--share-tokens",
+  "30000000",
+  "--wall-s",
+  "21600",
+  "--work-root",
+  "<run>",
+  "--out",
+  "<local-path>"
+ ],
+ "status": "finished",
+ "wall_s": 1492.6,
+ "model_calls": 33,
+ "tool_calls": 94,
+ "tokens": {
+  "input_tokens": 4433426,
+  "output_tokens": 104173,
+  "thinking_tokens": 19617,
+  "cached_tokens": 2068313,
+  "unknown_reserved_tokens": 0,
+  "share_tokens": 30000000,
+  "total": 4557216,
+  "images": 0,
+  "share_images": 0,
+  "input": 4433426,
+  "cached": 2068313,
+  "output": 104173,
+  "thinking": 19617,
+  "fresh": 2488903,
+  "cache_misses": 0,
+  "cache_miss_input": 0
+ },
+ "images": 0,
+ "refused": [],
+ "site": {
+  "files": 53,
+  "bytes": 2306219,
+  "largest": [
+   {
+    "path": "assets/index-BVcKZAjU.js",
+    "bytes": 784123
+   },
+   {
+    "path": "models/ledger_hub.glb",
+    "bytes": 432560
+   },
+   {
+    "path": "models/vault_cabinet.glb",
+    "bytes": 289540
+   },
+   {
+    "path": "models/restraint_clasp.glb",
+    "bytes": 131340
+   },
+   {
+    "path": "assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2",
+    "bytes": 85068
+   }
+  ]
+ },
+ "site_src_files": 19,
+ "site_src_omitted": [
+  "public/models/ledger_hub.glb (binary, 432560 bytes)",
+  "public/models/magnetic_tag.glb (binary, 69416 bytes)",
+  "public/models/restraint_clasp.glb (binary, 131340 bytes)",
+  "public/models/vault_cabinet.glb (binary, 289540 bytes)"
+ ],
+ "site_check": "ok",
+ "links_not_followed": []
+}

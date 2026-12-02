@@ -3,7 +3,10 @@
 // Two ways to colour and light one: `paint` and `rig` take the theme's colours and light and follow a change of theme
 // (a deck that uses only these can be shown in any theme); `mat` and `spot` take literal colours and a light the set
 // places itself (a film whose look is its own).
+// And what makes a part say what it is: `label` puts words on it in the page's own type, `block` gives a made thing
+// its rounded edges, `glow` is a surface that gives light. All three follow the theme.
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { PROPS, loadProp } from './props.js';
 import { THEMES, DEFAULT_THEME } from './theme.js';
 
@@ -16,30 +19,51 @@ export function mat(colour, roughness = 0.85) {
 // ---- the theme: what paint and rig follow. film.js reads it from the page (theme.js) and hands it over before any
 // scene is built, and again when the theme changes; until then the default theme's built-in colours stand.
 let theme = { ...THEMES[DEFAULT_THEME], name: DEFAULT_THEME };
-const painted = []; // every paint made: { material, token, roughness }
+const painted = []; // every paint made: { material, token, roughness, strength }
 const rigs = [];    // every rig made
+const followers = []; // what else follows the theme (type, a mechanism's own colours): called on every change
 export const currentTheme = () => theme;
 export function useTheme(next) {
   theme = next;
   for (const p of painted) tint(p);
   for (const r of rigs) r.apply();
+  for (const f of followers) f();
 }
+// For a part that takes the theme's colours some other way than through a paint (a mechanism that colours its
+// instances one by one): `fn` is called after every change of theme, so the part is right even in a scene that
+// never poses it again.
+export const follow = (fn) => { followers.push(fn); };
 function tint(p) {
   p.material.color.set(theme.colours[p.token]);
+  if (p.strength != null) p.material.color.multiplyScalar(p.strength);
   if ('roughness' in p.material) p.material.roughness = p.roughness ?? theme.roughness;
 }
+// The name of a theme colour, or an error that says it is none. Every entry that takes a colour by name asks this
+// first, so a misspelt name fails where it was written and not as a wrong colour on the screen. A mechanism that
+// colours its own instances asks it too (mechanisms/lines.js).
+export const known = (token) => { if (!(token in theme.colours)) throw new Error(`no theme colour "${token}"`); return token; };
 
 // A surface in a theme colour: 'lit' (what sets are made of: in the light it is the theme's lit colour, out of it the
 // shade), 'shade', 'accent' (the thing the story follows), 'accent-2', 'paper', 'paper-2', 'ink', 'muted'. It follows
 // the theme: on a change its colour changes, and its roughness unless it names one. `flat: true` is a surface the
 // light does not model (a wire, a mark, a tick of a ruler): the colour exactly, everywhere.
 export function paint(token, { roughness = null, flat = false, ...rest } = {}) {
-  if (!(token in theme.colours)) throw new Error(`no theme colour "${token}"`);
   const material = flat ? new THREE.MeshBasicMaterial(rest) : new THREE.MeshStandardMaterial({ metalness: 0, ...rest });
-  const p = { material, token, roughness };
+  const p = { material, token: known(token), roughness };
   painted.push(p);
   tint(p);
   return material;
+}
+
+// A surface that gives light of a theme colour: a lamp strip, a screen, a lit edge, an indicator. It is its colour
+// everywhere, whatever light or shadow falls on it, and `strength` times as bright (above 1 it is brighter than any
+// painted surface: the film's tone curve rolls that off, a print that shows colours as painted clips it). A flat
+// print and a print made of cells print it as that paint fully lit. It follows the theme.
+export function glow(token, { strength = 1, ...rest } = {}) {
+  const p = { material: new THREE.MeshBasicMaterial(rest), token: known(token), strength };
+  painted.push(p);
+  tint(p);
+  return p.material;
 }
 
 // Every part of a set casts and receives shadow unless told otherwise: shadow is half of the drawing.
@@ -51,6 +75,21 @@ function part(geometry, material, x, y, z) {
 }
 // A block, centred on (x, y, z): walls, desks, rocks, a book.
 export const box = (w, h, d, material, x = 0, y = 0, z = 0) => part(new THREE.BoxGeometry(w, h, d), material, x, y, z);
+// A block with rounded edges, centred on (x, y, z): a thing that was made (a case, a drawer, a key, a card, a
+// phone). `bevel` is the edges' radius in metres, a twentieth of the smallest side when left out: enough for every
+// edge to catch a line of light, which is what tells a made thing from a block of the set. The light is carried
+// round an edge by the surface's normals however few flats it is made of, so an edge is turned in only as many
+// steps as its outline needs to look round: one for a bevel up to a tenth of the smallest side, two up to a
+// quarter, four beyond (up to half the smallest side: a pill, a button).
+// What a block costs: 108, 300 or 972 triangles by those steps (a kit.box is 12), and as many again in the shadow
+// pass. For the parts of a set that is nothing. For hundreds drawn as instances it is the whole frame: a thousand
+// drawers turned in two steps were 600,000 triangles. So give what is instanced a bevel of a tenth of its smallest
+// side or less (the default bevel is one such), and make what never shows an edge a kit.box.
+export function block(w, h, d, material, x = 0, y = 0, z = 0, { bevel = null } = {}) {
+  const least = Math.min(w, h, d), radius = Math.min(bevel ?? least / 20, least / 2);
+  const steps = radius <= least / 10 ? 1 : radius <= least / 4 ? 2 : 4;
+  return part(new RoundedBoxGeometry(w, h, d, steps, radius), material, x, y, z);
+}
 // A cylinder or a cone (top and bottom radius), centred on (x, y, z): towers, posts, lamps, a pedestal.
 export const cyl = (top, bottom, h, material, x = 0, y = 0, z = 0, open = false) =>
   part(new THREE.CylinderGeometry(top, bottom, h, 28, 1, open), material, x, y, z);
@@ -334,6 +373,178 @@ export function card(lines, { width = 1024, height = 512, size = 220, weight = 9
   return t;
 }
 
+// ---- type that follows the theme: words on the parts of a set, in the page's own faces and colours.
+
+// One of the page's faces ('mono', 'display' or 'text': theme.css's --font-mono, --font-display and --font-text)
+// as the canvas needs it: font(px), its CSS font at a weight and a size in pixels, and set(text), the text as the
+// page sets that face. The display face comes with the page's style and case for it (an italic in `ink`, capitals
+// in `poster`).
+function faceOf(face, weight) {
+  const css = getComputedStyle(document.documentElement), read = (name) => css.getPropertyValue(name).trim();
+  const display = face === 'display', style = (display && read('--style-display')) || 'normal';
+  const family = read('--font-' + face) || (face === 'mono' ? 'monospace' : 'sans-serif');
+  const upper = display && read('--case-display') === 'uppercase';
+  return { font: (px) => `${style} ${weight} ${px}px ${family}`, set: (text) => (upper ? text.toUpperCase() : text), key: `${style} ${upper} ${family}` };
+}
+
+// A texture that `draw(g, face)` paints type into (g is a canvas's 2D context, face what faceOf gives): white type
+// on black, of which the texture keeps one channel, how much of each pixel the type covers. So type costs a quarter
+// of a picture's memory, and takes its colours from its material (typeMaterial), which follow the theme without a
+// redraw. `draw` runs now, again when a change of theme sets the face in another family, and again when a face the
+// browser was still fetching arrives: until then the type stands in the next face of the page's stack, and then the
+// engine is asked for a frame (it draws only while something moves, and a held beat would keep showing the stand-in).
+// `sample` is the text, which tells the browser which part of a face is needed.
+const awaited = new Set(); // faces asked for and not here yet
+function typed(face, weight, sample, draw) {
+  const canvas = document.createElement('canvas'), g = canvas.getContext('2d');
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.format = THREE.RedFormat;
+  texture.colorSpace = THREE.NoColorSpace;
+  texture.anisotropy = 4; // a label is often seen at a slant
+  let drawn = '';
+  const paint = (now) => {
+    const w = canvas.width, h = canvas.height;
+    draw(g, now);
+    if (canvas.width !== w || canvas.height !== h) texture.dispose(); // a texture keeps its size: it is made again
+    texture.needsUpdate = true;
+  };
+  const apply = () => {
+    const now = faceOf(face, weight), font = now.font(16);
+    if (now.key === drawn) return;
+    drawn = now.key;
+    paint(now);
+    if (!document.fonts?.load) return;
+    // The faces this type needs are asked for, and it is drawn again when one of them was not here as it was drawn.
+    // (document.fonts.check does not say whether one was: on a machine that has a font of the same family name
+    // installed it answers true for a face of the page's that is still on its way, while the canvas has drawn in
+    // the stack's next face.)
+    const here = new Set([...document.fonts].filter((f) => f.status === 'loaded'));
+    const arrival = document.fonts.load(font, sample)
+      .then((faces) => { if (drawn === now.key && faces.some((f) => !here.has(f))) { paint(now); again(); } }, () => {})
+      .finally(() => awaited.delete(arrival));
+    awaited.add(arrival);
+  };
+  follow(apply);
+  apply();
+  return texture;
+}
+// Resolves when every face that type in the picture was first drawn without has arrived, or after three seconds (a
+// host that is slow with a face delays the type, not the story). A world that has labels awaits it at the end of
+// its create(), so that its first picture is already set in the page's faces.
+export const faces = () => Promise.race([Promise.all([...awaited]), new Promise((r) => setTimeout(r, 3000))]);
+
+// The material of a typed texture: not lit (the colours exactly), in the air like everything else. Its `color` is
+// the type's; `ground` is the colour of the plate under the type when it has one (`plate`), else the type stands
+// alone and what is behind it shows between the letters. On an InstancedMesh each instance shows its own band of
+// the texture: the instanced attribute `band` is [where the band begins up the texture, its share of the height,
+// the instance's opacity], and the instances' colours are the type's.
+function typeMaterial(map, plate = false) {
+  const ground = { value: new THREE.Color() };
+  // letters alone are blended over what is behind them and write no depth: the glyph print draws edges where the
+  // depth changes, and the outline of an unseen rectangle is no edge
+  const material = new THREE.MeshBasicMaterial({ map, transparent: !plate, depthWrite: plate });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.ground = ground;
+    shader.uniforms.plate = { value: plate ? 1 : 0 };
+    shader.vertexShader = 'attribute vec3 band;\nvarying float vBand;\n' + shader.vertexShader.replace('#include <uv_vertex>',
+      '#include <uv_vertex>\n#ifdef USE_INSTANCING\nvMapUv.y = band.x + uv.y * band.y;\nvBand = band.z;\n#else\nvBand = 1.0;\n#endif');
+    shader.fragmentShader = 'uniform vec3 ground;\nuniform float plate;\nvarying float vBand;\n' + shader.fragmentShader.replace('#include <map_fragment>',
+      'float cover = texture2D( map, vMapUv ).r;\ndiffuseColor = vec4( mix( ground, diffuseColor.rgb, max( cover, 1.0 - plate ) ), diffuseColor.a * vBand * mix( cover, 1.0, plate ) );');
+  };
+  return { material, ground: ground.value };
+}
+
+// Which of the theme's ink and paper reads better on one of its colours: the one further from it in tone. Type on a
+// painted ground is set in that one, because a theme's ink is chosen to read on its paper and not on its paints (in
+// `ink` and `glyph` the ink is as light as the lit colour, and on a plate of it would not show).
+const _tone = new THREE.Color();
+export function legible(token) {
+  const c = theme.colours, on = lum(_tone.set(c[known(token)]));
+  return contrast(lum(_tone.set(c.ink)), on) >= contrast(lum(_tone.set(c.paper)), on) ? 'ink' : 'paper';
+}
+
+// Words on a part: a name plate, a tag, a sign, a number beside a ruler. A plane facing +z with its origin at its
+// centre, as large as its text: turn it to the camera in update (mesh.quaternion.copy(camera.quaternion)) or fix it
+// to a part. It is not lit (its colours exactly, in any light) and casts no shadow.
+// - text: one line, or lines separated by "\n";
+// - height: metres of one line of type (the face's em: a capital is about 0.7 of it). The plane is the text and
+//   `pad` line heights round it; mesh.userData.width and .height are its size in metres;
+// - ink: the type's theme colour; ground: the plate's theme colour, or null for letters alone. With no ink named,
+//   letters alone are the theme's ink (which reads on its paper: the sky, the ground) and type on a plate is
+//   whichever of the theme's ink and paper reads on the plate (legible), so a label reads in every theme;
+// - face: 'mono', 'display' or 'text', the page's faces, so a label is set in the deck's own type; weight; align:
+//   'left' or 'center', for more lines than one.
+// It follows the theme: its colours at once, its face by a redraw. Bring it in with its scale, and letters alone
+// also with material.opacity.
+// Under a print made of cells a letter is drawn with whole cells, and is read only when its capital is about ten
+// cells high: 60 px in the halftone print of a frame 1440 px wide (cells of 6 px) and 100 px in its glyph print
+// (cells 10 px high); on a phone 45 px and 72 px. Below six or seven cells it is a mark. So give the labels a deck
+// needs read room to be large, and make them larger in those themes as the mechanisms make their lines thicker:
+// label.scale.setScalar(kit.currentTheme().line) in update.
+const TYPE_PX = 96, LEADING = 1.2;
+export function label(text, { height = 0.2, ink = null, ground = null, face = 'mono', weight = 600, pad = 0.35, align = 'left' } = {}) {
+  const lines = String(text).split('\n');
+  if (ink) known(ink);
+  if (ground) known(ground);
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1));
+  const map = typed(face, weight, lines.join(''), (g, { font, set }) => {
+    const rows = lines.map(set);
+    g.font = font(TYPE_PX);
+    // the type is drawn TYPE_PX high, or smaller where a long line would make the texture wider than 2048 px
+    const px = Math.min(TYPE_PX, (TYPE_PX * 2048) / (Math.max(...rows.map((r) => g.measureText(r).width)) + 2 * pad * TYPE_PX));
+    g.font = font(px);
+    const widths = rows.map((r) => g.measureText(r).width), cap = g.measureText('H').actualBoundingBoxAscent, edge = pad * px;
+    const c = g.canvas;
+    c.width = Math.max(2, Math.ceil(Math.max(...widths) + 2 * edge));
+    c.height = Math.max(2, Math.ceil(((rows.length - 1) * LEADING + 1) * px + 2 * edge));
+    g.fillStyle = '#000';
+    g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = '#fff';
+    g.font = font(px);
+    // each line's capitals are centred in its line height: digits and capitals then sit in the middle of a plate
+    rows.forEach((r, i) => g.fillText(r, align === 'center' ? (c.width - widths[i]) / 2 : edge, edge + i * LEADING * px + (px + cap) / 2));
+    // the plane takes the texture's shape: the text decides the label's size
+    const w = (c.width / px) * height, h = (c.height / px) * height, at = mesh.geometry.attributes.position;
+    for (let i = 0; i < 4; i++) at.setXY(i, (i % 2 ? 0.5 : -0.5) * w, (i < 2 ? 0.5 : -0.5) * h);
+    at.needsUpdate = true;
+    mesh.geometry.computeBoundingSphere();
+    mesh.userData.width = w;
+    mesh.userData.height = h;
+  });
+  const { material, ground: plate } = typeMaterial(map, ground != null);
+  const colours = () => {
+    if (ground) plate.set(theme.colours[ground]);
+    material.color.set(theme.colours[ink ?? (ground ? legible(ground) : 'ink')]);
+  };
+  follow(colours);
+  colours();
+  mesh.material = material;
+  return mesh;
+}
+
+// Rows of type in one texture, one band to a row from the top, and the material that shows a band to an instance
+// (typeMaterial): for a mechanism that sets many rows in one draw (mechanisms/lines.js). `aspect` is a row's width
+// over its height; the type is `size` of the band high, begins `inset` band heights from the left, and is set
+// smaller when the longest row would not fit. Returns { material, bands }.
+export function typeRows(rows, { aspect, face = 'mono', weight = 500, size = 0.58, inset = 0.5 } = {}) {
+  // a band is at most 64 px high, and less where the texture would pass 4096 px in height or 2048 px in width
+  const band = Math.max(8, Math.min(64, Math.floor(4096 / rows.length), Math.floor(2048 / aspect)));
+  const map = typed(face, weight, rows.join(''), (g, { font, set }) => {
+    const c = g.canvas;
+    c.width = Math.round(band * aspect);
+    c.height = band * rows.length;
+    g.fillStyle = '#000';
+    g.fillRect(0, 0, c.width, c.height);
+    g.font = font(band * size);
+    const room = c.width - 2 * inset * band, widest = Math.max(...rows.map((r) => g.measureText(set(r)).width), 1);
+    g.font = font(band * size * Math.min(1, room / widest));
+    const cap = g.measureText('H').actualBoundingBoxAscent;
+    g.fillStyle = '#fff';
+    rows.forEach((r, i) => g.fillText(set(r), inset * band, i * band + (band + cap) / 2));
+  });
+  return { material: typeMaterial(map).material, bands: rows.length };
+}
+
 // A person about 1.8 m tall, standing on the origin and facing +z: a turned coat, legs, arms, a head and a cap. Seven
 // parts: enough for a silhouette and a shadow, which is all a print shows of a person.
 export function figure({ coat = '#4a5160', dark = '#1d2027', skin = '#c4b3a0' } = {}) {
@@ -374,9 +585,12 @@ export async function prop(name, { standIn } = {}) {
     return fallback();
   }
 }
-// The renderer a loader may need (for compressed textures); film.js sets it before any scene is created.
-let renderer = null, light = false;
-export const useRenderer = (r, { light: l = false } = {}) => { renderer = r; light = l; };
+// What the engine hands the kit before any scene is created (film.js): the renderer, which a loader may need (for
+// compressed textures); whether frames are drawn light here; and `again`, which asks the engine for one more frame.
+// The engine draws only while something moves, so when what the kit has drawn changes with no move of the viewer's
+// (type set again because its face has only now arrived) the kit must say so, or the old picture stays up.
+let renderer = null, light = false, again = () => {};
+export const useRenderer = (r, { light: l = false, again: a = () => {} } = {}) => { renderer = r; light = l; again = a; };
 
 // Fits a subject `width` x `height` metres into the frame: sets the camera's field of view for the picture's shape
 // (wider in portrait, so a phone does not crop the subject to a slit) and returns the distance at which the subject

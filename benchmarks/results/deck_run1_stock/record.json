@@ -1,0 +1,106 @@
+{
+ "brief": "site",
+ "arm": "A",
+ "status": "finished",
+ "wall_s": 1492.6,
+ "glb": "<workspace>/node_modules/stats-gl/dist/LittlestTokyo.glb",
+ "extra_files": [
+  "<workspace>/node_modules/stats-gl/dist/Flamingo.glb",
+  "<workspace>/node_modules/stats-gl/dist/core.cjs",
+  "<workspace>/node_modules/stats-gl/dist/core.cjs.map",
+  "<workspace>/node_modules/stats-gl/dist/core.js",
+  "<workspace>/node_modules/stats-gl/dist/core.js.map",
+  "<workspace>/node_modules/stats-gl/dist/llms.txt",
+  "<workspace>/node_modules/stats-gl/dist/main.cjs",
+  "<workspace>/node_modules/stats-gl/dist/main.cjs.map",
+  "<workspace>/node_modules/stats-gl/dist/main.js",
+  "<workspace>/node_modules/stats-gl/dist/main.js.map",
+  "<workspace>/node_modules/stats-gl/dist/panel.cjs",
+  "<workspace>/node_modules/stats-gl/dist/panel.cjs.map",
+  "<workspace>/node_modules/stats-gl/dist/panel.js",
+  "<workspace>/node_modules/stats-gl/dist/panel.js.map",
+  "<workspace>/node_modules/stats-gl/dist/panelTexture.cjs",
+  "<workspace>/node_modules/stats-gl/dist/panelTexture.cjs.map",
+  "<workspace>/node_modules/stats-gl/dist/panelTexture.js",
+  "<workspace>/node_modules/stats-gl/dist/panelTexture.js.map",
+  "<workspace>/node_modules/stats-gl/dist/panelVsync.cjs",
+  "<workspace>/node_modules/stats-gl/dist/panelVsync.cjs.map",
+  "<workspace>/node_modules/stats-gl/dist/panelVsync.js",
+  "<workspace>/node_modules/stats-gl/dist/panelVsync.js.map",
+  "<workspace>/node_modules/stats-gl/dist/profiler.cjs",
+  "<workspace>/node_modules/stats-gl/dist/profiler.cjs.map",
+  "<workspace>/node_modules/stats-gl/dist/profiler.js",
+  "<workspace>/node_modules/stats-gl/dist/profiler.js.map",
+  "<workspace>/node_modules/stats-gl/dist/stats-gl.d.ts",
+  "<workspace>/node_modules/stats-gl/dist/statsGLNode.cjs",
+  "<workspace>/node_modules/stats-gl/dist/statsGLNode.cjs.map",
+  "<workspace>/node_modules/stats-gl/dist/statsGLNode.js",
+  "<workspace>/node_modules/stats-gl/dist/statsGLNode.js.map",
+  "<workspace>/node_modules/stats-gl/dist/textureCapture.cjs",
+  "<workspace>/node_modules/stats-gl/dist/textureCapture.cjs.map",
+  "<workspace>/node_modules/stats-gl/dist/textureCapture.js",
+  "<workspace>/node_modules/stats-gl/dist/textureCapture.js.map"
+ ],
+ "model_calls": 33,
+ "tool_calls": 94,
+ "blender_invocations": 4,
+ "images": 0,
+ "tokens": {
+  "input_tokens": 4433426,
+  "output_tokens": 104173,
+  "thinking_tokens": 19617,
+  "cached_tokens": 2068313,
+  "unknown_reserved_tokens": 0,
+  "share_tokens": 30000000,
+  "total": 4557216,
+  "images": 0,
+  "share_images": 0,
+  "input": 4433426,
+  "cached": 2068313,
+  "output": 104173,
+  "thinking": 19617,
+  "fresh": 2488903,
+  "cache_misses": 0,
+  "cache_miss_input": 0
+ },
+ "models": {
+  "gemini-4-neon": {
+   "calls": 33,
+   "input": 4433426,
+   "output": 104173,
+   "thinking": 19617
+  }
+ },
+ "final_text": "Running headless Chromium verification across all 9 scenes (desktop and phone-width viewports) and capturing screenshots to inspect the 3D scenes, typography, and interactions.Rebuilding `./site/` and running the second headless Chromium verification pass across all polished scenes and phone-width viewports.### The Talk\u2019s Claim (One Sentence)\n\nStraitjacket separates durable stored evidence from active context so coding agents stay bounded, retrieve exact facts by verifiable address, and hand work across harnesses through a shared task ledger without forwarding transcripts.\n\n---\n\n### What Was Built\n\nA self-contained, browser-playable 3D presentation deck built into [site/index.html](file:///home/agent/project/site/index.html) (source in [src/](file:///home/agent/project/src), built via Vite with relative base `./`). Every script, stylesheet, font, and `.glb` model lives inside `./site/` and loads via relative URLs with zero external network requests.\n\n- **Narrative Structure ([src/data/deck.js](file:///home/agent/project/src/data/deck.js)):** 9 scenes, 27 beats (~5 minutes spoken aloud, ~700 words in speaker notes), each scene advancing one claim with 1\u20136 words on screen, an optional receipt/citation line grounded in `./straitjacket/` docs and evals, and an evolving bottom-right **handle motif** (`raw:302,628 tok` \u2192 `ctx:531 tok \u00b7 570\u00d7` \u2192 `--lines 4:5@07407f1c` \u2192 `prefix:LOCKED` \u2192 `ledger:tasks/01.jsonl` \u2192 `ctx run -- pytest -q`):\n  1. **The Flood** ([Scene01Flood.js](file:///home/agent/project/src/stage/scenes/Scene01Flood.js)) \u2014 `restraint_clasp` beside a glass context vessel flooding with 302,628 tokens across 20,001 lines, then duplicating across subsequent turns.\n  2. **Evidence vs. Context** ([Scene02Vault.js](file:///home/agent/project/src/stage/scenes/Scene02Vault.js)) \u2014 `restraint_clasp` clamps the stream into `vault_cabinet` (`Drawer_4`) on disk, stamps a 531-token digest card, and links it back via a glowing `run:ba3d1020ee8f#stdout` optical tether.\n  3. **The Quiet Needle** ([Scene03Needle.js](file:///home/agent/project/src/stage/scenes/Scene03Needle.js)) \u2014 GPU-instanced 20,001-line log strata canyon showing head+tail truncation shearing away the quiet `L14238` cause, contrasted with Straitjacket\u2019s structural log-template profile collapsing noise and lifting `L14238` with its retrieval address (`570\u00d7` smaller).\n  4. **Content Anchors** ([Scene04Anchors.js](file:///home/agent/project/src/stage/scenes/Scene04Anchors.js)) \u2014 Shifting source-file stone slabs showing bare line-number laser drift (`99.9%` silently wrong, `exit 0`) vs. `magnetic_tag` (`@07407f1c`) tracking moved code down a rail (`1,452` relocated, `466` refused, `0` wrong across `1,920` reads).\n  5. **Find Code Without Reading Files** ([Scene05CodeGraph.js](file:///home/agent/project/src/stage/scenes/Scene05CodeGraph.js)) \u2014 36 frosted-glass file monoliths where `ctx pack` scans candidates, `ctx def` opens one glowing `parse_ref` slice, and `ctx refs` arcs directly to call sites (`54.0%` vs `42.9%` grep recall on 14 DeepSWE tasks).\n  6. **Keep the Prefix Intact** ([Scene06Prefix.js](file:///home/agent/project/src/stage/scenes/Scene06Prefix.js)) \u2014 22-block crystalline prompt-cache wall showing mid-prefix mutation shattering downstream tokens vs. a brass-locked byte-identical prefix with bounded deterministic tail digests.\n  7. **Seven Harnesses, One Ledger** ([Scene07Ledger.js](file:///home/agent/project/src/stage/scenes/Scene07Ledger.js)) \u2014 `ledger_hub` surrounded by 7 labeled harness monoliths (Claude Code, Codex, Antigravity, Hermes, Oh My Pi, OpenCode, DeepSeek), replacing tangled peer-to-peer chat cords with radial conduits and gliding `checkpoint:` capsules.\n  8. **A Steward, Not a Model** ([Scene08Steward.js](file:///home/agent/project/src/stage/scenes/Scene08Steward.js)) \u2014 Close-up on the deterministic mechanical `StewardRing` escapement routing typed handbacks into four decision chutes (`RETRY_SAME`, `ESCALATE`, `REPLAN`, `HONEST_STOP`), widening to sculptural DeepSWE proof bars (`177` vs `54` held-out fail-to-pass tests on Haiku, `$5.74` vs `$5.42`).\n  9. **Start With One Command** ([Scene09Start.js](file:///home/agent/project/src/stage/scenes/Scene09Start.js)) \u2014 Return to warm archival daylight aligning all four Blender instruments along a gallery rail, then framing `restraint_clasp` opening around `$ ctx run -- pytest -q`.\n- **Designed Scene Cuts & Controls ([StageEngine.js](file:///home/agent/project/src/stage/StageEngine.js), [TransitionCompositor.js](file:///home/agent/project/src/stage/TransitionCompositor.js), [src/main.js](file:///home/agent/project/src/main.js)):**\n  - Four custom WebGL dual-target transition shaders (`caliper`, `scanline`, `shutter`, `ledger`) run across scene boundaries.\n  - Supports keyboard stepping (`ArrowRight`/`Space`/`PageDown`, `ArrowLeft`/`PageUp`, `N` for speaker notes, `A` for auto-play, `G` for scene outline, `1`\u2013`9` direct scene jump), tap-to-step (left 28% back, right 72% forward), horizontal touch swipe, URL hash deep-links (`#s4-b3`), `prefers-reduced-motion`, portrait phone camera framing, and a WebGL fallback view.\n\n---\n\n### Libraries Used and For What\n\n- **`three` (`0.187.0`):** 3D WebGL stage, PBR lighting, procedural `PMREMGenerator` studio environments ([EnvironmentStudio.js](file:///home/agent/project/src/stage/EnvironmentStudio.js)), `GLTFLoader` ([ModelLoader.js](file:///home/agent/project/src/stage/ModelLoader.js)), `InstancedMesh`, procedural `CanvasTexture` plaques, and custom GLSL shaders (liquid meniscus fill, architectural grid floor, animated optical tethers, 600-strata log canyon, and dual-target transition cuts).\n- **`gsap` (`3.15.1`):** Slow, deliberate per-beat camera choreography (`pos` + `lookAt`), articulated jaw/drawer/anchor/crystal animations, and WebGL scene-cut easing.\n- **`@fontsource-variable/space-grotesk`, `@fontsource-variable/inter`, `@fontsource/jetbrains-mono`:** Bundled locally into `./site/assets/` for display headlines, speaker notes, and monospace handles/commands with zero external font requests.\n- **`vite` (`8.3.8`):** Build bundler configured in [vite.config.js](file:///home/agent/project/vite.config.js) with `base: './'` and `outDir: 'site'`.\n\n---\n\n### 3D Objects Made and With What\n\nFour bespoke multi-material, beveled PBR hero models authored headlessly in **Blender 5.3.0** via [blender/build_models.py](file:///home/agent/project/blender/build_models.py) (`bmesh`, bevel modifiers, named animated sub-assemblies) and exported as glTF binary `.glb` files into `./site/models/`:\n\n1. **`restraint_clasp.glb` (129 KB):** Precision-machined containment caliper with independently animated `JawLeft` and `JawRight` halves, guide rails, brushed brass collars, titanium bolts, grip flutes, vermilion inner liners, and cobalt status bars.\n2. **`vault_cabinet.glb` (283 KB):** Monolithic 12-drawer archival specimen cabinet with recessed wall geometry, brass crown/base trim, frosted window strips, and individually addressable drawers (`Drawer_0`\u2013`Drawer_11`, animated `Drawer_4`).\n3. **`magnetic_tag.glb` (68 KB):** Keyed content-anchor prism (`@07407f1c`) with 6 asymmetric machined dovetail key-teeth, brass rail carriage shoe, recessed hash plates, and a dynamically recolored luminous `StatusRing`.\n4. **`ledger_hub.glb` (423 KB):** Cylindrical 6-layer append-only JSONL relay core (`LedgerCore`), 7 radial harness docking ports (`Dock_0`\u2013`Dock_6`), and an independently animated outer 28-tooth brass `StewardRing` escapement with 4 decision gate paddles.\n\nAll supporting architectural environments (context vessel, instanced log ribbons, 600-strata log canyon, shifting stone code slabs, 36 frosted-glass file monoliths, 22-block prompt-cache crystal wall, 7 harness beacons, Steward decision chutes, and DeepSWE proof monoliths) were constructed procedurally in Three.js with custom GLSL shaders.\n\n---\n\n### How It Was Checked\n\n- Built `./site/` cleanly with `npm run build` and confirmed [site/index.html](file:///home/agent/project/site/index.html) references only relative URLs (`./assets/...`, `./models/...`).\n- Verified `./straitjacket/` was completely unmodified (`find straitjacket -newer package.json` returned empty).\n- Served `./site/` locally under nested subpaths (`/nested/talk/` and `/sub/deck/`) to confirm relative-base portability, then drove `$CHROMIUM_BIN --headless=new --no-sandbox` via Chrome DevTools Protocol across two QA passes:\n  - Confirmed **0 console errors**, **0 uncaught exceptions**, **0 failed requests**, and **0 external host requests**.\n  - Tested keyboard navigation (`ArrowRight`, `ArrowLeft`, `N` notes toggle), mobile tap-to-advance, URL hash deep-linking (`#s4-b3`), and responsive viewports on both desktop (`1440\u00d7900`) and phone (`390\u00d7844`, `deviceScaleFactor: 2`).\n  - Visually inspected 32 rendered screenshots across all 9 scenes and mobile views, fixing every visual defect found in pass 1 (instant light/dark theme text switch, opaque liquid meniscus fill inside non-depth-writing glass in Scene 1, Scene 2 digest card framing, Scene 3 dropped-middle indicator and needle plaque framing, Scene 4/6/7/8/9 desktop + portrait pullback, top-anchored tap hint, and speaker-notes clearance).\n\n---\n\n### What Could Not Be Done\n\n- **Real GPU hardware / physical mobile device testing:** Verification ran in headless Chromium using SwiftShader software WebGL (`--use-angle=swiftshader`) at emulated desktop (`1440\u00d7900`) and phone (`390\u00d7844`) viewports rather than on a physical touchscreen phone or hardware GPU, so real-device frame timing and hardware touch feel could not be measured directly.\n- **Audio / voice narration:** No synthesized audio or voiceover track was bundled; the spoken track is provided in the toggleable speaker notes drawer (`N`).",
+ "notes": [],
+ "refused": [],
+ "pipeline": {
+  "workspace": "<workspace>",
+  "task": "Request, composed for this run from what the owner of the project asked for. Their words: slides that are not boring; \"slides can be html, with fluid threejs, blender and other designer grade mechanisms that are thematic cohesive metaphorical where needed\".\n\n\"Make the talk about Straitjacket as a deck that plays in the browser, with slides that are not boring: slides in HTML over a fluid three.js stage, thematic and cohesive, metaphorical where needed, like the reference talk.\"\n\nWhat that means here:\n\n1. Straitjacket is an open-source tool for coding agents. Its repository is in ./straitjacket (README.md, docs/, evals/, assets/). Read it to learn what Straitjacket does and how it works. Do not modify anything inside ./straitjacket.\n2. The deck is a talk of about five minutes for developers who have never heard of Straitjacket. After it they can say what it does and why that matters. Each slide makes one claim: show the claim in the picture where a picture can make it, say it plainly where it cannot. A few words on each slide; what the speaker says aloud goes in speaker's notes. It is stepped through with the arrow keys or a tap, and it is not a scrolling page and not a list of bullet points.\n3. The two reference pieces cannot be opened from this machine; ./reference/ holds what they show (read ./reference/README.md first). Make your own deck for Straitjacket; do not copy the references' scenes, words, art or look.\n4. Use three.js and shaders for the picture. Use whatever other current web libraries you judge right.\n   If the deck needs a 3D object that code alone cannot give, Blender 5.3 is installed (`blender` is on the PATH; run it headless, for example `blender -b --python script.py`), and glTF/GLB files are what three.js loads.\n\nDeliverable: the finished deck in ./site/ with ./site/index.html as its entry.\n- Everything the page loads (scripts, styles, 3D models, images, fonts, data) is a file inside ./site/ referenced by a relative URL. Nothing is loaded from another host.\n- No server code. If you use a build tool, ./site/ must hold the built output and work from any path (relative base).\n- It must work on a phone-width screen as well as on a desktop, with a keyboard and with a tap.\n\nThis machine:\n- No internet access: nothing can be downloaded or installed, and URLs cannot be fetched.\n- Node 22 and npm are installed. The packages listed in ./package.json are already in ./node_modules; no others are available.\n- Python 3 is installed (for example `python3 -m http.server` serves files locally).\n- A Chromium browser for headless use is at $CHROMIUM_BIN (it needs the flags --headless=new --no-sandbox).\n\nWork until the deck is finished and you have checked that it works. Then report: the talk's claim in one sentence, what you built, which libraries it uses and for what, which 3D objects you made and with what, how you checked it, and what you could not do.\n",
+  "load_1min_end": 0.26,
+  "load_1min_start": 0.77,
+  "conditions": {
+   "model_calls": 33,
+   "finish_reasons": {
+    "STOP": 33
+   },
+   "calls_at_output_cap": 0,
+   "max_output_tokens_requested": [
+    65535
+   ],
+   "service_failures": {
+    "turned away": 0,
+    "broken": 0,
+    "server error": 0
+   },
+   "last_call_service_failure": null,
+   "start_end_unix": [
+    1795859699.466,
+    1795861190.974
+   ]
+  }
+ },
+ "session": 1,
+ "account": "site:stock",
+ "phase": "first"
+}

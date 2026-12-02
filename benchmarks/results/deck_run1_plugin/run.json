@@ -1,0 +1,134 @@
+{
+ "arm_name": "plugin",
+ "arm": "N",
+ "model": "gemini-4-neon",
+ "share_tokens": 30000000,
+ "share_images": 0,
+ "wall_s_limit": 21600,
+ "limits": {
+  "max_model_calls": 450,
+  "max_tool_calls": 1400
+ },
+ "offline": false,
+ "seed": {
+  "project_name": "straitjacket",
+  "project_digest": "88eac6893f55783a10d3d1f4e938ec674832bd7669be6618fb6662dc110a99cd",
+  "project_git_commit": "50f8e60ff56e31feb34f07852968f3e733465f83",
+  "project_git_dirty": false,
+  "notes_digest": "124ea158253431b7754a720902c4a289ba9b339d7191d0d553fd2d7190ffe24e",
+  "package_json_sha256": "fee6abe19306e916b04d19dadfb07430d068be68e1dc7055e52c5dd5413811db",
+  "lockfile_sha256": "1ed2b68bcecda322e9fb75bda6ce8bdce0ba4bea20d3457c36fcb48c8f1a823b",
+  "packages_installed": 180,
+  "packages_how": "copied from <packages>/node_modules",
+  "task_sha256": "5eee56c8985b150c3ded7950f892ed8221d9fe8a922e509ca4e47b148b08f398"
+ },
+ "options": {
+  "model": "gemini-4-neon",
+  "sdk_output_cap": true,
+  "limits": {
+   "max_model_calls": 450,
+   "max_tool_calls": 1400
+  },
+  "node_dir": "/opt/node22",
+  "browsers": true,
+  "deliverable": "site/index.html",
+  "approve_installs": true
+ },
+ "command": [
+  "site_task.py",
+  "run",
+  "--live",
+  "--arm",
+  "plugin",
+  "--project",
+  "<project checkout>",
+  "--project-name",
+  "straitjacket",
+  "--notes",
+  "<notes>",
+  "--packages",
+  "<packages>",
+  "--task",
+  "<local-path>",
+  "--share-tokens",
+  "30000000",
+  "--wall-s",
+  "21600",
+  "--work-root",
+  "<run>",
+  "--out",
+  "<local-path>"
+ ],
+ "status": "finished",
+ "wall_s": 2708.8,
+ "model_calls": 67,
+ "tool_calls": 140,
+ "tokens": {
+  "input_tokens": 9636476,
+  "output_tokens": 81961,
+  "thinking_tokens": 37847,
+  "cached_tokens": 4661822,
+  "unknown_reserved_tokens": 263430,
+  "share_tokens": 30000000,
+  "total": 10019714,
+  "images": 0,
+  "share_images": 0,
+  "input": 9636476,
+  "cached": 4661822,
+  "output": 81961,
+  "thinking": 37847,
+  "fresh": 5094462,
+  "cache_misses": 0,
+  "cache_miss_input": 0
+ },
+ "images": 0,
+ "refused": [],
+ "site": {
+  "files": 61,
+  "bytes": 2337739,
+  "largest": [
+   {
+    "path": "assets/film-ObxR67yP.js",
+    "bytes": 390967
+   },
+   {
+    "path": "assets/three.core-B2KnzCna.js",
+    "bytes": 242848
+   },
+   {
+    "path": "agy3d/evidence_capsule/evidence_capsule.glb",
+    "bytes": 210144
+   },
+   {
+    "path": "agy3d/evidence_capsule/evidence_capsule_LOD1.glb",
+    "bytes": 168836
+   },
+   {
+    "path": "agy3d/evidence_capsule/textures/evidence_capsule_atlas_normal.webp",
+    "bytes": 103062
+   }
+  ]
+ },
+ "site_src_files": 38,
+ "site_src_omitted": [
+  "public/agy3d/evidence_capsule/evidence_capsule.glb (binary, 210144 bytes)",
+  "public/agy3d/evidence_capsule/evidence_capsule_LOD1.glb (binary, 168836 bytes)",
+  "public/agy3d/evidence_capsule/evidence_capsule_LOD2.glb (binary, 92384 bytes)",
+  "public/agy3d/evidence_capsule/textures/evidence_capsule_atlas_albedo.webp (binary, 81172 bytes)",
+  "public/agy3d/evidence_capsule/textures/evidence_capsule_atlas_normal.webp (binary, 103062 bytes)",
+  "public/agy3d/evidence_capsule/textures/evidence_capsule_atlas_orm.webp (binary, 101660 bytes)",
+  "public/stills/anchors.webp (binary, 17000 bytes)",
+  "public/stills/flood.webp (binary, 30284 bytes)",
+  "public/stills/handoff.webp (binary, 24132 bytes)",
+  "public/stills/measure.webp (binary, 13850 bytes)",
+  "public/stills/retrieve.webp (binary, 38636 bytes)",
+  "public/stills/separate.webp (binary, 34408 bytes)",
+  "public/stills/start.webp (binary, 34560 bytes)",
+  "public/stills/trap.webp (binary, 23524 bytes)",
+  "src/agy3d/evidence_capsule/.agy3d/check/installed.png (binary, 159855 bytes)",
+  "src/agy3d/evidence_capsule/.agy3d/check/package.png (binary, 159855 bytes)",
+  "src/agy3d/evidence_capsule/.agy3d/check/web_three.png (binary, 159855 bytes)"
+ ],
+ "site_check": "ok",
+ "links_not_followed": []
+}

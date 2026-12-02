@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en" data-story-theme="paper">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Straitjacket — Addressable Evidence for Coding Agents</title>
+  <meta name="description" content="A five-minute developer talk on Straitjacket: how separating raw evidence from the prompt keeps coding agents bounded without losing the clue.">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <header class="strip">
+    <span class="mark">Straitjacket</span>
+    <span class="strip-meta">
+      <span class="readout" id="readout"></span>
+      <span class="count" id="count"></span>
+    </span>
+  </header>
+
+  <main class="picture" id="picture">
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <p class="loading" id="loading" role="status"></p>
+  </main>
+
+  <p class="note" id="note" hidden>This browser cannot show the 3D stage, so here is the talk's text.</p>
+
+  <article id="story" aria-live="polite">
+    <section data-scene="flood" data-layout="title">
+      <h1>Straitjacket</h1>
+      <figure class="still"><img src="./stills/flood.webp" alt="A drafting desk holding six turn bays flooded by stacks of log slabs representing 302,628 tokens, with an empty artifact vault behind it." loading="lazy"></figure>
+      <div data-beat data-readout="PROMPT: 0 TOK">
+        <p class="lede">Addressable evidence for coding agents.</p>
+        <aside data-notes>Every coding agent starts on a clean desk. You ask it to fix one failing integration test, and for a second the prompt is empty.</aside>
+      </div>
+      <div data-beat data-readout="STDOUT: 20,001 LINES">
+        <p>One failing test dumps <span data-src="facts.json#/fieldNeedle/linesSaid">20,001 lines</span>.</p>
+        <aside data-notes>Then pytest prints twenty thousand and one lines—just over one megabyte—and pours the entire log straight onto the prompt desk.</aside>
+      </div>
+      <div data-beat data-readout="RESIDENT: 302,628 TOK">
+        <p><span data-src="facts.json#/fieldNeedle/rawTokensSaid">302,628 tokens</span> ride every turn after.</p>
+        <p class="source" data-src="facts.json#/fieldNeedle/source">evals/field-needle-record.json (o200k_base)</p>
+        <aside data-notes>The command ran once, yet three hundred and two thousand tokens stay resident on every turn that follows, crowding out code and decisions.</aside>
+      </div>
+    </section>
+
+    <section data-scene="trap" data-layout="left">
+      <h2 class="kicker">The compression trap</h2>
+      <figure class="still"><img src="./stills/trap.webp" alt="Five bounded strategy bars on the prompt desk; four carry dark drop marks while only Straitjacket's blue bar holds the amber quiet clue." loading="lazy"></figure>
+      <div data-beat data-readout="TRUNCATED: 1,219 TOK · LOST">
+        <p>Truncate head and tail?</p>
+        <aside data-notes>The obvious fix is head-and-tail truncation. It shrinks the log down to twelve hundred tokens, but drops the entire middle where the clue hides.</aside>
+      </div>
+      <div data-beat data-readout="QUIET NEEDLE: L14,238">
+        <p>The bug is a quiet <code>INFO</code> line at <span data-src="facts.json#/fieldNeedle/quietLineSaid">L14,238</span>.</p>
+        <aside data-notes>Grepping for ERROR misses it too. In Straitjacket's field-needle benchmark, the root cause is an INFO line: fell back to legacy gateway after circuit opened.</aside>
+      </div>
+      <div data-beat="swap" data-readout="CTX: 531 TOK · KEPT + ADDRESSED">
+        <p><span data-src="facts.json#/fieldNeedle/ratioSaid">570x smaller</span> — the only arm that keeps the clue and an address.</p>
+        <p class="source" data-src="facts.json#/fieldNeedle/source">evals/field-needle-record.json (o200k_base)</p>
+        <aside data-notes>Across seven tested strategies, raw compression ratio was a trap. Every aggressive filter dropped that quiet line; only Straitjacket bounded it without losing it.</aside>
+      </div>
+    </section>
+
+    <section data-scene="separate" data-layout="number">
+      <h2 class="kicker">Two lifetimes</h2>
+      <figure class="still"><img src="./stills/separate.webp" alt="All 20,001 lines archived in the local artifact vault while a single Evidence Capsule sits on the clean prompt desk, linked by a glowing blue address rail." loading="lazy"></figure>
+      <div data-beat data-readout="VAULT: 20,001 LINES ON DISK">
+        <p>Keep the raw bytes on disk. Put the digest in the prompt.</p>
+        <aside data-notes>Here is the turn: evidence and prompts need different lifetimes. Straitjacket captures stdout and stderr in a local content-addressed vault.</aside>
+      </div>
+      <div data-beat data-readout="DIGEST: 531 TOK · LOCAL">
+        <p class="big" data-src="facts.json#/fieldNeedle/sjTokensSaid">531 tokens</p>
+        <p class="source" data-src="facts.json#/fieldNeedle/source">evals/field-needle-record.json (o200k_base)</p>
+        <aside data-notes>Into the prompt goes a deterministic local digest—five hundred thirty-one tokens instead of three hundred thousand—with zero extra model calls.</aside>
+      </div>
+      <div data-beat="swap" data-readout="HANDLE: run:8956c843e556">
+        <p class="big"><code data-src="facts.json#/fieldNeedle/handle">run:8956c843e556</code></p>
+        <p class="lede">Every omission stays reversible.</p>
+        <aside data-notes>And the digest carries an immutable run handle. The decisive property is not compression ratio—it is that omission is reversible.</aside>
+      </div>
+    </section>
+
+    <section data-scene="retrieve" data-layout="left">
+      <h2 class="kicker">Bounded retrieval</h2>
+      <figure class="still"><img src="./stills/retrieve.webp" alt="Earlier turns locked inside a blue prefix cache frame on the prompt desk while a 21-line retrieved slice and compact symbol outline append cleanly at the end." loading="lazy"></figure>
+      <div data-beat data-readout="CTX GET: +21 LINES">
+        <p>Pull <span data-src="facts.json#/fieldNeedle/retrievedLinesSaid">21 lines</span>, not the flood.</p>
+        <aside data-notes>When the agent needs the traceback, it runs ctx search and ctx get on the handle—bringing back one bounded twenty-one-line slice.</aside>
+      </div>
+      <div data-beat data-readout="PREFIX CACHE: INTACT">
+        <p>Earlier turns stay frozen. The prefix cache holds.</p>
+        <aside data-notes>Because bounded reads always append at the end instead of rewriting prior messages, the provider's prompt prefix cache stays intact across turns.</aside>
+      </div>
+      <div data-beat="swap" data-readout="CTX DEF · CTX REFS">
+        <p><code>ctx def</code> fetches symbols instead of whole files.</p>
+        <aside data-notes>The same idea guides code navigation: ctx def, ctx refs, and outlines return exact symbol spans rather than dumping entire source files.</aside>
+      </div>
+    </section>
+
+    <section data-scene="anchors" data-layout="left">
+      <h2 class="kicker">Mutable code</h2>
+      <figure class="still"><img src="./stills/anchors.webp" alt="A vertical source file stack shifted downward by three inserted blue lines; a bare pointer misses while the blue content-hash clamp locks onto the moved amber line beside a refusal gate." loading="lazy"></figure>
+      <div data-beat data-readout="EDIT: +3 LINES ABOVE">
+        <p>Source files shift while agents edit.</p>
+        <aside data-notes>Captured logs never change, but repository files do. Insert three lines at the top of a file, and every line number beneath them drifts.</aside>
+      </div>
+      <div data-beat data-readout="UNANCHORED: 99.9% WRONG">
+        <p>Bare line numbers fail silently <span data-src="facts.json#/anchorDrift/unanchoredWrongPct">99.9%</span> of the time.</p>
+        <p class="source" data-src="facts.json#/anchorDrift/source">evals/anchor-drift-2026-08-20.json (40 files, 1,920 lookups)</p>
+        <aside data-notes>Across nineteen hundred twenty post-edit lookups, bare line coordinates returned the wrong code ninety-nine point nine percent of the time—quietly, with exit zero.</aside>
+      </div>
+      <div data-beat="swap" data-readout="ANCHORED: 0 WRONG ANSWERS">
+        <p><span data-src="facts.json#/anchorDrift/relocatedSaid">1,452</span> relocated. <span data-src="facts.json#/anchorDrift/refusedSaid">466</span> refused. <span data-src="facts.json#/anchorDrift/wrongSaid">0</span> wrong.</p>
+        <p class="source" data-src="facts.json#/anchorDrift/source">evals/anchor-drift-2026-08-20.json (40 files, 1,920 lookups)</p>
+        <aside data-notes>Attach a content hash anchor, and Straitjacket relocates moved code fourteen hundred fifty-two times, refuses four hundred sixty-six rewritten spans, and returns zero wrong answers.</aside>
+      </div>
+    </section>
+
+    <section data-scene="handoff" data-layout="statement">
+      <h2 class="kicker">Cross-harness relay</h2>
+      <figure class="still"><img src="./stills/handoff.webp" alt="Three isolated worker bays for Explore, Implement, and Verify keeping private transcript stacks local while the Evidence Capsule travels along an overhead blue relay rail stamped with task ledger seals." loading="lazy"></figure>
+      <div data-beat data-readout="ACP: 3 WORKER BAYS">
+        <p>Hand off evidence, not transcripts.</p>
+        <aside data-notes>Now step back to multi-agent work. Normally handing off a bug means dumping a giant chat history into the next worker—or losing what you found.</aside>
+      </div>
+      <div data-beat data-readout="ROUTED: 7 HARNESSES">
+        <p>Explore, implement, verify across <span data-src="facts.json#/package/harnessesSaid">7 harnesses</span>.</p>
+        <aside data-notes>With ctx orchestrate over ACP, Straitjacket routes work across Claude Code, Codex, Antigravity, OpenCode, Hermes, Oh My Pi, and DeepSeek—passing only compact handles.</aside>
+      </div>
+      <div data-beat="swap" data-readout="LEDGER: CHECKPOINTS REUSED">
+        <p>The task ledger reuses finished work.</p>
+        <aside data-notes>A durable ledger records every attempt and checkpoint, so resumed routes and live peer relays reuse finished work without paying for it twice.</aside>
+      </div>
+    </section>
+
+    <section data-scene="measure" data-layout="right">
+      <h2 class="kicker">Honest receipts</h2>
+      <figure class="still"><img src="./stills/measure.webp" alt="An architectural receipt bench comparing canary costs in amber against taller blue DeepSWE bars showing 177 vs 54 capped and 367 vs 294 uncapped committed tests." loading="lazy"></figure>
+      <div data-beat data-readout="AUDIT: WHOLE TASK">
+        <p>Measure the bill, not just the bytes.</p>
+        <aside data-notes>Straitjacket's authors are blunt: a smaller digest does not guarantee a cheaper session. Measure completion, retries, cache reads, and total cost together.</aside>
+      </div>
+      <div data-beat data-readout="CANARY: $0.67 -> $0.92">
+        <p>Small canary: <span data-src="facts.json#/canary/costDelta">$0.67 -> $0.92</span>; both solved <span data-src="facts.json#/canary/solved">3/3</span>.</p>
+        <p class="source" data-src="facts.json#/canary/source">evals/agentbench/RESULTS.md (3 live canary tasks)</p>
+        <aside data-notes>On small already-bounded tasks with a hot cache, wrapper overhead cost more—ninety-two cents against sixty-seven. When output is already small, stay native.</aside>
+      </div>
+      <div data-beat="swap" data-readout="DEEPSWE: 177 VS 54 · 367 VS 294">
+        <p>DeepSWE: <span data-src="facts.json#/deepswe/cappedSaid">177 vs 54</span> committed tests; uncapped <span data-src="facts.json#/deepswe/uncappedSaid">367 vs 294</span>.</p>
+        <p class="source" data-src="facts.json#/deepswe/source">evals/agentbench/deepswe-2026-09-13.md (8 Python tasks, Haiku)</p>
+        <aside data-notes>On harder multi-turn DeepSWE tasks after fixing prefix tax, wrapped runs passed one hundred seventy-seven committed tests against fifty-four, and uncapped ctx agent reached three hundred sixty-seven against two hundred ninety-four at equal cost.</aside>
+      </div>
+    </section>
+
+    <section data-scene="start" data-layout="end" class="scrim">
+      <h2>Keep the bytes on disk.</h2>
+      <figure class="still"><img src="./stills/start.webp" alt="A calm, clear prompt desk holding one Evidence Capsule connected by a blue address rail to the fully archived artifact vault." loading="lazy"></figure>
+      <div data-beat data-readout="PROMPT: 531 TOK · REVERSIBLE">
+        <p>Carry only the address.</p>
+        <aside data-notes>We are back at the opening desk—now clear. Every byte of that test run sits safe in the vault behind us; only the address sits in the prompt.</aside>
+      </div>
+      <div data-beat data-readout="CTX-HARNESS v0.5.0">
+        <p class="cmd"><code data-src="facts.json#/package/install">pip install 'ctx-harness==0.5.0'</code> · <code>ctx setup</code> · <code>ctx run -- pytest -q</code></p>
+        <aside data-notes>Try it on your next noisy pytest run. Install ctx-harness, run ctx setup, and wrap your test command. Your harness stays in charge—just without the flood.</aside>
+      </div>
+    </section>
+  </article>
+
+  <nav class="controls" aria-label="Deck">
+    <button type="button" id="theme">Theme</button>
+    <button type="button" id="back">Back</button>
+    <button type="button" id="auto" aria-pressed="false">Auto</button>
+    <button type="button" id="next">Next</button>
+  </nav>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -40,6 +40,12 @@ Five tools and the report written from them:
   `results/site_stock/`; the helpers' brief, the two reviews, the contact sheets of the seven sites, the blind
   verdicts, the measure of what the first scroll changes on each site, and the comparisons of one site with one
   thing changed (two lights, three floors, four timings of its text) are in `results/round8/`.
+- [`ROUND_NINE.md`](ROUND_NINE.md) is the ninth round's report: a deck of slides over a three.js stage, asked of
+  Antigravity with the plugin and without it. The stock agent's deck won the first blind comparison in four verdicts
+  of four. The report traces each of the judge's reasons to the skill, the starter or the check, says what was
+  changed, and gives the second comparison, which is level and follows the order the decks are shown in. The runs
+  are in `results/deck_run1_plugin/`, `results/deck_run2_plugin/` and `results/deck_run1_stock/`; the verdicts of
+  both comparisons and the three contact sheets are in `results/round9/`.
 
 ## Offline benchmarks
 

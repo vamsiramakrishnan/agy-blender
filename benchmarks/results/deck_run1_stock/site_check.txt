@@ -1,0 +1,17 @@
+SITE CHECKED in 89 s: nothing broken, 0 things a visitor would notice. Open the contact sheets below with your file viewer and look at every frame before you change anything.
+
+Measures:
+- Desktop 1440x900: settled 14.4 s after the page was asked for; 9 of 9 steps photographed; share of the 3D canvas showing something, per step: 35% 35% 36% 35% 35% 35% 35% 35% 35%. Still changing 4 s after the page drew there at step 9 of 9 (100%): those frames may show the scene on its way (software WebGL draws a heavy frame in about a second; a visitor's GPU in a few milliseconds).
+- Phone 390x844: settled 14.4 s after the page was asked for; 9 of 9 steps photographed; share of the 3D canvas showing something, per step: 26% 26% 26% 26% 26% 26% 26% 26% 26%.
+- Downloaded (desktop, whole scroll): 1.9 MB in 12 files: models 0.9 MB, scripts 0.8 MB, fonts 0.1 MB, styles 22 kB, documents 5 kB. Largest: assets/index-BVcKZAjU.js 0.8 MB, models/ledger_hub.glb 0.4 MB, models/vault_cabinet.glb 0.3 MB, models/restraint_clasp.glb 0.1 MB, models/magnetic_tag.glb 69 kB.
+- Scene (desktop, the largest over the steps): 90 draw calls and 20,836 triangles in one frame (most triangles at 0%); textures 16.8 MB on the graphics card in 9 textures (16.8 MB of it render targets). Counted by wrapping the page's WebGL draw and texture calls before its scripts ran.
+- While nothing moves (top of the page, 1.5 s, no input): it drew in 4 of 4 frames, and the picture changed.
+- With reduce motion set the page asks matchMedia and has a CSS rule; while nothing is touched the picture stays still (without the setting it changes). Picture: reduced.jpg.
+- Without WebGL: no errors; the page shows 282 characters of text (with WebGL 212) and 0 images, and says so on screen ('STRAITJACKET · WEBGL REQUIRED'). Picture: nowebgl.jpg.
+- Facts: no element names its source (data-src="file#/json/pointer", "file#L10-L14" or "file").
+
+Pictures:
+- desktop contact sheet: <run>/site_check/sheet_desktop.jpg (frames desktop_00.jpg to desktop_08.jpg)
+- phone contact sheet: <run>/site_check/sheet_phone.jpg (frames phone_00.jpg to phone_08.jpg)
+- all frames, the canvas-only frames and the full record (report.json) are in <run>/site_check
+- about these pictures: this browser puts pages together without the GPU path, and its screenshots then leave a black box in a WebGL canvas opposite every opaque panel (mirrored top to bottom). No visitor's browser does. The check tested for it and photographed each canvas on a layer of its own, which gives the true picture: the frames here are what a visitor sees. A screenshot script of your own on this machine will show those boxes; they are not the site's.

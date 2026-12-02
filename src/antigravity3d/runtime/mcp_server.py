@@ -990,7 +990,8 @@ def _management(host: StudioHost) -> dict[str, tuple[Any, str]]:
                                                  "absolute or relative to the workspace, or a localhost URL of a running server")],
         ctx: Context,
         sources: Annotated[str, Field(description="Folder that data-src paths are relative to (the project the site is about); "
-                                                  "default: the site folder")] = "",
+                                                  "default: the site's own files, where a file this folder lacks "
+                                                  "is also looked for")] = "",
         steps: Annotated[int, Field(description="Scroll positions photographed, evenly from top to bottom (2 to 25)")] = 9,
         sizes: Annotated[str, Field(description="desktop (1440 x 900), phone (390 x 844), or both, comma-separated")] = "desktop,phone",
         other_hosts: Annotated[str, Field(description="block (default): requests to other hosts are listed, not made; "
@@ -1053,10 +1054,11 @@ def _management(host: StudioHost) -> dict[str, tuple[Any, str]]:
         "sideways scroll on a phone, download weight, other hosts, reduce motion and no-WebGL handling), what the "
         "scene costs (draw calls, triangles, texture memory) and where the contact sheets are: open them with your file "
         "viewer. Mark every number and code specimen the page shows with its source, data-src=\"file#/json/pointer\", "
-        "\"file#L10-L14\" or \"file\" (relative to sources), and it is checked against that file. A story (a page that "
-        "sets window.__story: a deck of slides over a 3D stage, or a film) is stepped beat by beat instead of scrolled: "
-        "each beat photographed at both sizes, a tile per beat on the sheets, the answer headed STORY CHECKED (empty "
-        "beats, beats whose picture does not change (a slide may add words alone), words that are not shown or are "
+        "\"file#L10-L14\" or \"file\" (relative to sources; a file only the site holds is used, and counted as the "
+        "site's own), and it is checked against that file. A story (a page that sets window.__story: a deck of slides "
+        "over a 3D stage, or a film) is stepped beat by beat instead of scrolled: each beat photographed at both "
+        "sizes, a tile per beat on the sheets, the answer headed STORY CHECKED (empty beats, a deck's mostly empty "
+        "frames, beats whose picture does not change (a slide may add words alone), words that are not shown or are "
         "hard to read over the picture, text that does not fit, lines missing from the HTML, scenes that stand still, "
         "the arrow key and the hash), one still per scene. Writes only its pictures, under agy3d_site_check/. Answers "
         "within 150 s; use it after every change you want to see.")

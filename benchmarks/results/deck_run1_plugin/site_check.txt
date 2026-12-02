@@ -1,0 +1,46 @@
+STORY CHECKED in 42 s: 21 things broken, 0 things a viewer would notice. Open the contact sheets below with your file viewer and look at every frame before you change anything.
+
+Broken:
+- Fact div.in-group > p.line > span: data-src="facts.json#/fieldNeedle/linesSaid": there is no facts.json in <run>/check_in/sources.
+- Fact div.in-group > p.line > span: data-src="facts.json#/fieldNeedle/rawTokensSaid": there is no facts.json in <run>/check_in/sources.
+- Fact div.words.has-shown > div.in-group > p.source.line: data-src="facts.json#/fieldNeedle/source": there is no facts.json in <run>/check_in/sources.
+- Fact div > p.line > span: data-src="facts.json#/fieldNeedle/quietLineSaid": there is no facts.json in <run>/check_in/sources.
+- Fact div > p.line > span: data-src="facts.json#/fieldNeedle/ratioSaid": there is no facts.json in <run>/check_in/sources.
+- Fact div.words > div > p.big.line: data-src="facts.json#/fieldNeedle/sjTokensSaid": there is no facts.json in <run>/check_in/sources.
+- Fact div > p.big.line > code: data-src="facts.json#/fieldNeedle/handle": there is no facts.json in <run>/check_in/sources.
+- Fact div > p.line > span: data-src="facts.json#/fieldNeedle/retrievedLinesSaid": there is no facts.json in <run>/check_in/sources.
+- Fact div > p.line > span: data-src="facts.json#/anchorDrift/unanchoredWrongPct": there is no facts.json in <run>/check_in/sources.
+- Fact div.words > div > p.source.line: data-src="facts.json#/anchorDrift/source": there is no facts.json in <run>/check_in/sources.
+- Fact div > p.line > span: data-src="facts.json#/anchorDrift/relocatedSaid": there is no facts.json in <run>/check_in/sources.
+- Fact div > p.line > span: data-src="facts.json#/anchorDrift/refusedSaid": there is no facts.json in <run>/check_in/sources.
+- Fact div > p.line > span: data-src="facts.json#/anchorDrift/wrongSaid": there is no facts.json in <run>/check_in/sources.
+- Fact div > p.line > span: data-src="facts.json#/package/harnessesSaid": there is no facts.json in <run>/check_in/sources.
+- Fact div > p.line > span: data-src="facts.json#/canary/costDelta": there is no facts.json in <run>/check_in/sources.
+- Fact div > p.line > span: data-src="facts.json#/canary/solved": there is no facts.json in <run>/check_in/sources.
+- Fact div.words > div > p.source.line: data-src="facts.json#/canary/source": there is no facts.json in <run>/check_in/sources.
+- Fact div > p.line > span: data-src="facts.json#/deepswe/cappedSaid": there is no facts.json in <run>/check_in/sources.
+- Fact div > p.line > span: data-src="facts.json#/deepswe/uncappedSaid": there is no facts.json in <run>/check_in/sources.
+- Fact div.words > div > p.source.line: data-src="facts.json#/deepswe/source": there is no facts.json in <run>/check_in/sources.
+- Fact div > p.cmd.line > code: data-src="facts.json#/package/install": there is no facts.json in <run>/check_in/sources.
+
+Measures:
+- Story: 'Straitjacket', a deck in the theme 'paper', treatment 'grade', 8 scenes and 23 beats; ready 3.1 s after the page was asked for (desktop).
+- Desktop 1440x900: 23 of 23 beats photographed (16 s); share of the picture showing something, per beat: flood 7% 9% 12%; trap 9% 9% 13%; separate 13% 13% 14%; retrieve 11% 13% 14%; anchors 17% 18% 22%; handoff 17% 17% 17%; measure 21% 23% 26%; start 13% 14%.
+- Phone 390x844: 23 of 23 beats photographed (15 s); share of the picture showing something, per beat: flood 4% 5% 6%; trap 9% 9% 16%; separate 13% 14% 15%; retrieve 12% 13% 14%; anchors 30% 30% 33%; handoff 5% 5% 5%; measure 38% 34% 36%; start 8% 9%.
+- Words over the picture, their contrast with what is drawn behind them (WCAG's ratio; 3 for type of 24 px and up or bold of 19 px and up, 4.5 for smaller type): desktop 40 lines, the nearest to its bar 'evals/field-needle-record.json (o200k_base)' at 6.2 (#trap-3, 17 px, needs 4.5); phone 40 lines, the nearest to its bar 'evals/field-needle-record.json (o200k_base)' at 6.4 (#trap-3, 12 px, needs 4.5).
+- Motion while a beat plays (desktop, at each scene's last beat; share of the picture that differs between progress 0.3 and 1, and between ambient time 1 s and 3 s): flood 11% and 3%; trap 18% and 2%; separate 18% and 3%; retrieve 13% and 3%; anchors 10% and 5%; handoff 11% and 3%; measure 10% and 2%; start 11% and 5%.
+- The right arrow key goes from #flood-1 to #flood-2.
+- Opened at #retrieve-3, the story shows that beat.
+- Downloaded (desktop, all beats): 1.6 MB in 18 files: scripts 0.7 MB, models 0.4 MB, images 0.3 MB, fonts 0.1 MB, styles 58 kB, documents 14 kB. Largest: assets/film-ObxR67yP.js 0.4 MB, assets/three.core-B2KnzCna.js 0.2 MB, agy3d/evidence_capsule/evidence_capsule.glb 0.2 MB, agy3d/evidence_capsule/evidence_capsule_LOD1.glb 0.2 MB, agy3d/evidence_capsule/textures/evidence_capsule_atlas_normal.webp 0.1 MB.
+- Scene (desktop, the heaviest beat): 142 draw calls and 24,536 triangles in one frame (most triangles at #retrieve-3); textures 41.7 MB on the graphics card in 14 textures (24.9 MB of it render targets). Counted by wrapping the page's WebGL draw and texture calls before its scripts ran.
+- While nothing moves (the first beat, 1.5 s, no input): it drew in 8 of 8 frames, and the picture changed.
+- With reduce motion set the page asks matchMedia and has a CSS rule; beat #retrieve-3, reached with advance(), is shown finished at once: two pictures of the window a second apart are the same (0% of it differs), its words included. Picture: reduced.jpg.
+- Without WebGL: no errors; window.__story.mode is 'no-webgl' (why: 'this browser has no WebGL 2'); 23 of the 23 beats with lines show them as text (1,153 characters). Picture: nowebgl.jpg.
+- Facts: 21 elements name a source (data-src) against <run>/check_in/sources; 21 do not match it (listed above).
+
+Pictures:
+- desktop contact sheet, one tile per beat: <run>/site_check/sheet_desktop.jpg (frames desktop_b00.jpg to desktop_b22.jpg)
+- phone contact sheet, one tile per beat: <run>/site_check/sheet_phone.jpg (frames phone_b00.jpg to phone_b22.jpg)
+- stills for the page without WebGL, one per scene at its last beat, the picture alone (8, 1280 x 800 px WebP, 27 kB each on average): <run>/site_check/stills (flood.webp, trap.webp, separate.webp, retrieve.webp and 4 more). Copy them beside the page (stills/<scene id>.webp), show each in its scene's section of the article, and give it an alt text that says what it shows.
+- all frames, the picture-only frames and the full record (report.json) are in <run>/site_check
+- about these pictures: this browser puts pages together without the GPU path, and its screenshots then leave a black box in a WebGL canvas opposite every opaque panel (mirrored top to bottom). No visitor's browser does. The check tested for it and photographed each canvas on a layer of its own, which gives the true picture: the frames here are what a visitor sees. A screenshot script of your own on this machine will show those boxes; they are not the site's.

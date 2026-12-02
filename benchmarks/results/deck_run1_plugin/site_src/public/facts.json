@@ -1,0 +1,69 @@
+{
+  "about": "Verified measurements from the Straitjacket repository (./straitjacket). The HTML slides reference these entries via data-src and the 3D stage reads the same numeric values.",
+  "package": {
+    "name": "ctx-harness",
+    "version": "0.5.0",
+    "install": "pip install 'ctx-harness==0.5.0'",
+    "harnesses": 7,
+    "harnessesSaid": "7 harnesses",
+    "source": "straitjacket/README.md"
+  },
+  "fieldNeedle": {
+    "lines": 20001,
+    "linesSaid": "20,001 lines",
+    "bytes": 1002594,
+    "rawTokens": 302628,
+    "rawTokensSaid": "302,628 tokens",
+    "quietLine": 14238,
+    "quietLineSaid": "L14,238",
+    "quietExcerpt": "fell back to legacy gateway after circuit opened",
+    "handle": "run:8956c843e556",
+    "retrievedLines": 21,
+    "retrievedLinesSaid": "21 lines",
+    "sjTokens": 531,
+    "sjTokensSaid": "531 tokens",
+    "ratio": 570,
+    "ratioSaid": "570x smaller",
+    "cavemanTokens": 1219,
+    "rtkTokens": 361,
+    "headroomTokens": 357,
+    "makiTokens": 58,
+    "source": "evals/field-needle-record.json (o200k_base)"
+  },
+  "anchorDrift": {
+    "files": 40,
+    "cases": 1920,
+    "unanchoredWrong": 1918,
+    "unanchoredWrongPct": "99.9%",
+    "relocated": 1452,
+    "relocatedSaid": "1,452",
+    "verified": 2,
+    "refused": 466,
+    "refusedSaid": "466",
+    "wrong": 0,
+    "wrongSaid": "0",
+    "overheadPct": 20.6,
+    "source": "evals/anchor-drift-2026-08-20.json (40 files, 1,920 lookups)"
+  },
+  "canary": {
+    "solved": "3/3",
+    "nativeCost": 0.67,
+    "wrappedCost": 0.92,
+    "costDelta": "$0.67 -> $0.92",
+    "source": "evals/agentbench/RESULTS.md (3 live canary tasks)"
+  },
+  "deepswe": {
+    "tasks": 8,
+    "cappedNaive": 54,
+    "cappedSj": 177,
+    "cappedSaid": "177 vs 54",
+    "cappedCostNaive": 5.42,
+    "cappedCostSj": 5.74,
+    "uncappedNaive": 294,
+    "uncappedSdk": 367,
+    "uncappedSaid": "367 vs 294",
+    "uncappedCostNaive": 8.22,
+    "uncappedCostSdk": 8.21,
+    "source": "evals/agentbench/deepswe-2026-09-13.md (8 Python tasks, Haiku)"
+  }
+}

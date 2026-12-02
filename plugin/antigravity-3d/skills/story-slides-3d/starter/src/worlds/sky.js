@@ -1,7 +1,8 @@
 // sky.js: the deck's one world. A plain to the horizon, one cloud a kilometre each way, its shadow on the ground, one
 // small house; and the things the talk measures the cloud with (a frame, a field of drops, a cube of water, two
 // rulers, two streams), each built once here and posed by the scenes. Everything is at its true size in metres, and
-// every number the talk states is read from facts.json, so the words and the picture cannot disagree.
+// every number the talk states is read from facts.json, so the words and the picture cannot disagree. Each measure
+// says its size (1 km, 8 m, 1 m, 1 cm): a measure with no number on it is a line.
 //
 // The world is built once; a scene's update poses it. The engine calls rest() before each update, so a part a scene
 // does not pose is put away, whichever scene posed the world last.
@@ -62,8 +63,9 @@ function inCloud(x, y, z) {
 }
 
 // The house until one is built and installed (props.js): two storeys of blocks with a ledge between them, under a
-// roof; a door, six windows and a chimney. Nine metres long, 7.6 to the ridge. Its origin is the middle of its base
-// and its door faces +z.
+// roof; a door, ten windows and a chimney. Nine metres long, 7.6 to the ridge. Its origin is the middle of its base
+// and its door faces +z; the end that faces -x, up the wind and into the sun, has four of the windows (the last
+// scene looks at that end).
 function houseOfBlocks(kit) {
   // Its blocks stand on one another, and each casts its shadow by the faces the sun sees (shadowSide): by the far
   // faces, which is the default, a line of light gets in where one block touches the next (under the eave).
@@ -76,6 +78,7 @@ function houseOfBlocks(kit) {
     kit.box(1.1, 2.1, 0.12, dark, -0.4, 1.05, 3.5),
   );
   for (const y of [1.55, 4.1]) for (const x of [-3, 2.2, 3.4]) g.add(kit.box(0.8, 1.1, 0.12, dark, x, y, 3.5));
+  for (const y of [1.55, 4.1]) for (const z of [-1.7, 1.7]) g.add(kit.box(0.12, 1.1, 0.8, dark, -4.5, y, z));
   return g;
 }
 
@@ -197,6 +200,43 @@ export async function create(kit) {
   ]);
   scene.add(metre.mesh, bead, scale.mesh, drop, air.group);
 
+  // What each measure says: its size in words, made from the number the measure is built with. The label is the
+  // measure's child, so it stands in the measure's own space and shows and hides with it; `at` is a point there,
+  // `hold` says which point of the label lies on it (-1..1 across and up: [0, 1] hangs the label under the point,
+  // [1, 0] sets it to the left of it), and `turn` faces it to the camera that looks at this measure; `upright` is
+  // another [at, hold] for an upright frame, where the room is elsewhere. It comes in as the last of the measure is
+  // drawn (the measure's grow is wrapped to bring it), and it is as many times larger as the theme draws its lines
+  // thicker: under a print made of cells small type is lost as a thin line is. So each label stands where it has
+  // room to be that much larger, clear of the slide's words.
+  const says = (measure, text, height, at, hold, turn = 0, upright = null) => {
+    const label = kit.label(text, { height }), grow = measure.grow;
+    label.rotation.y = turn;
+    measure.mesh.add(label);
+    measure.grow = (x) => {
+      const [p, on] = upright && camera.aspect < 1 ? upright : [at, hold];
+      const big = kit.currentTheme().line ?? 1, w = (label.userData.width * big) / 2, h = (label.userData.height * big) / 2;
+      label.visible = x > 0.75;
+      label.material.opacity = kit.ease((x - 0.75) / 0.25);
+      label.scale.setScalar(big);
+      label.position.set(p[0] - on[0] * w * Math.cos(turn), p[1] - on[1] * h, p[2] + on[0] * w * Math.sin(turn));
+      return grow(x);
+    };
+    return label;
+  };
+  const said = [
+    // beside the upright of the frame that is nearest the far camera, half way up: a kilometre tall (in an upright
+    // frame, under the frame's near edge: a kilometre wide)
+    says(km, `${SIDE / 1000} km`, 150, [-SIDE / 2 - 70, SIDE / 2, SIDE / 2], [1, 0], 0, [[0, -45, SIDE / 2], [0, 1]]),
+    // over the tape's top
+    says(tape, `${tape.length} m`, 1.5, [0.3, tape.length + 0.3, 0], [0, -1]),
+    // inside the cubic metre, under the top edge of the side the camera stands before (in an upright frame, which
+    // sees the frame from higher up, under that side's foot)
+    says(metre, `${metre.size[0]} m`, 0.13, [-0.5, metre.size[1] - 0.04, 0], [0, 1], -Math.PI / 2, [[-0.5, -0.04, 0], [0, 1]]),
+    // beside one space between two marks of the centimetre ruler
+    says(scale, `${scale.step * 100} cm`, 0.006, [0.015, 0.035, 0], [-1, 0]),
+  ];
+  await kit.faces(); // the labels' type has arrived before the first picture is drawn
+
   // The camera's places in this world: each fills a view (kit.view) for the frame's shape. Two scenes that share a
   // place share its numbers, so a travel between them has nowhere to go and the picture simply carries on.
   const e = new THREE.Vector3(), a = new THREE.Vector3(), c = new THREE.Vector3(), d3 = new THREE.Vector3();
@@ -235,10 +275,12 @@ export async function create(kit) {
     streams: (view, aspect) => on(view, aspect, a.copy(MARK).add(c.set(0, 0.05, 0.03)), 0.34, 0.37, c.set(-1, 0.02, 0), 0.02, 0.62, 0.94),
     // In the yard, from the south-west: the house and the cube of water side by side, their lit sides to the left.
     yard: (view, aspect) => on(view, aspect, a.set(6.5, 4, 4), 31, 11, c.set(-0.66, 0.07, 0.74), 0.5, 0.64, 0.7, 36, 52, 0.3),
-    // On the grass by the house's sunny side, looking up past its roof: the corner of the house in the lower right
-    // of the frame, the cloud's base and its edge over it, and open sky between (where the words lie). The camera
-    // looks high enough that the ground is out of the frame.
-    step: (view, aspect) => (aspect >= 1 ? set(view, e.set(-12, 1.3, 8), a.set(-2, 14.5, -7), 70, 0.3) : set(view, e.set(-12, 1.3, 8), a.set(-2, 20, -7), 84, 0.3)),
+    // On the grass up the wind from the house, looking down the wind and up, the house's sunny end before the
+    // camera: the house small at the foot of the frame, the cloud's flat base across its top, and between the two
+    // open sky, where the last slide's words stand (they are centred in a wide frame). In an upright frame the
+    // words lie low, so the camera stands so that the plain takes the lower third for them and the house stands on
+    // the horizon above it.
+    step: (view, aspect) => (aspect >= 1 ? set(view, e.set(-28, 1.3, 0), a.set(-9.7, 8.7, 0), 64, 0.3) : set(view, e.set(-25, 1.4, 0), a.set(-7, 6.6, 0), 90, 0.3)),
   };
 
   const away = [km.mesh, cube, tape.mesh, drops.mesh, beads.mesh, metre.mesh, bead, scale.mesh, drop, air.group];
@@ -251,6 +293,7 @@ export async function create(kit) {
       world.solid(1);
       cloud.visible = true;
       for (let i = 0; i < away.length; i++) away[i].visible = false;
+      for (let i = 0; i < said.length; i++) said[i].visible = false; // a measure's label comes with its grow
       rig.haze(0);
       rig.cover(-500, 0, 0, 1900);
       camera.near = 5;

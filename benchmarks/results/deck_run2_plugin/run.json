@@ -1,0 +1,136 @@
+{
+ "arm_name": "plugin",
+ "arm": "N",
+ "model": "gemini-4-neon",
+ "share_tokens": 30000000,
+ "share_images": 0,
+ "wall_s_limit": 21600,
+ "limits": {
+  "max_model_calls": 450,
+  "max_tool_calls": 1400
+ },
+ "offline": false,
+ "seed": {
+  "project_name": "straitjacket",
+  "project_digest": "88eac6893f55783a10d3d1f4e938ec674832bd7669be6618fb6662dc110a99cd",
+  "project_git_commit": "50f8e60ff56e31feb34f07852968f3e733465f83",
+  "project_git_dirty": false,
+  "notes_digest": "124ea158253431b7754a720902c4a289ba9b339d7191d0d553fd2d7190ffe24e",
+  "package_json_sha256": "fee6abe19306e916b04d19dadfb07430d068be68e1dc7055e52c5dd5413811db",
+  "lockfile_sha256": "1ed2b68bcecda322e9fb75bda6ce8bdce0ba4bea20d3457c36fcb48c8f1a823b",
+  "packages_installed": 180,
+  "packages_how": "copied from <packages>/node_modules",
+  "task_sha256": "5eee56c8985b150c3ded7950f892ed8221d9fe8a922e509ca4e47b148b08f398"
+ },
+ "options": {
+  "model": "gemini-4-neon",
+  "sdk_output_cap": true,
+  "limits": {
+   "max_model_calls": 450,
+   "max_tool_calls": 1400
+  },
+  "node_dir": "/opt/node22",
+  "browsers": true,
+  "deliverable": "site/index.html",
+  "approve_installs": true
+ },
+ "command": [
+  "site_task.py",
+  "run",
+  "--live",
+  "--arm",
+  "plugin",
+  "--project",
+  "<project checkout>",
+  "--project-name",
+  "straitjacket",
+  "--notes",
+  "<notes>",
+  "--packages",
+  "<packages>",
+  "--task",
+  "<local-path>",
+  "--share-tokens",
+  "30000000",
+  "--wall-s",
+  "21600",
+  "--work-root",
+  "<run>",
+  "--out",
+  "<local-path>"
+ ],
+ "status": "finished",
+ "wall_s": 2552.6,
+ "model_calls": 65,
+ "tool_calls": 143,
+ "tokens": {
+  "input_tokens": 8880950,
+  "output_tokens": 72215,
+  "thinking_tokens": 35093,
+  "cached_tokens": 2964528,
+  "unknown_reserved_tokens": 0,
+  "share_tokens": 30000000,
+  "total": 8988258,
+  "images": 0,
+  "share_images": 0,
+  "input": 8880950,
+  "cached": 2964528,
+  "output": 72215,
+  "thinking": 35093,
+  "fresh": 6023730,
+  "cache_misses": 0,
+  "cache_miss_input": 0
+ },
+ "images": 0,
+ "refused": [],
+ "site": {
+  "files": 63,
+  "bytes": 2334467,
+  "largest": [
+   {
+    "path": "assets/film-CQMk75Yk.js",
+    "bytes": 396576
+   },
+   {
+    "path": "assets/three.core-BU-Ncdc5.js",
+    "bytes": 229801
+   },
+   {
+    "path": "agy3d/evidence_vault/evidence_vault.glb",
+    "bytes": 221408
+   },
+   {
+    "path": "agy3d/evidence_vault/evidence_vault_LOD1.glb",
+    "bytes": 186244
+   },
+   {
+    "path": "agy3d/evidence_vault/evidence_vault_LOD2.glb",
+    "bytes": 116396
+   }
+  ]
+ },
+ "site_src_files": 40,
+ "site_src_omitted": [
+  "public/agy3d/evidence_vault/evidence_vault.glb (binary, 221408 bytes)",
+  "public/agy3d/evidence_vault/evidence_vault_LOD1.glb (binary, 186244 bytes)",
+  "public/agy3d/evidence_vault/evidence_vault_LOD2.glb (binary, 116396 bytes)",
+  "public/agy3d/evidence_vault/evidence_vault_LOD3.glb (binary, 37544 bytes)",
+  "public/agy3d/evidence_vault/textures/evidence_vault_atlas_albedo.webp (binary, 64660 bytes)",
+  "public/agy3d/evidence_vault/textures/evidence_vault_atlas_emissive.webp (binary, 3906 bytes)",
+  "public/agy3d/evidence_vault/textures/evidence_vault_atlas_normal.webp (binary, 36758 bytes)",
+  "public/agy3d/evidence_vault/textures/evidence_vault_atlas_orm.webp (binary, 86154 bytes)",
+  "public/stills/anchor.webp (binary, 28830 bytes)",
+  "public/stills/close.webp (binary, 23256 bytes)",
+  "public/stills/find.webp (binary, 32304 bytes)",
+  "public/stills/flood.webp (binary, 24658 bytes)",
+  "public/stills/handoff.webp (binary, 31546 bytes)",
+  "public/stills/honest.webp (binary, 24234 bytes)",
+  "public/stills/intro.webp (binary, 27044 bytes)",
+  "public/stills/needle.webp (binary, 32066 bytes)",
+  "src/agy3d/evidence_vault/.agy3d/check/installed.png (binary, 167513 bytes)",
+  "src/agy3d/evidence_vault/.agy3d/check/package.png (binary, 167513 bytes)",
+  "src/agy3d/evidence_vault/.agy3d/check/web_three.png (binary, 167513 bytes)"
+ ],
+ "site_check": "ok",
+ "links_not_followed": []
+}
