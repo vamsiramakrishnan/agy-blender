@@ -5,7 +5,7 @@ The site check (``antigravity3d.deliver.site_check``) measures what can be measu
 the 3D shows little, facts against their sources. Whether a page is composed at every scroll position, and whether
 its 3D explains the project, is a judgement. As for the props since round 5 (``compare_eval.judge_all``), a general
 model gives it blind: it sees the frames of two sites as "site 1" and "site 2" and never which run made them, every
-pair is asked in both orders the same number of times (a judge that favours the first or the second cancels out), and
+pair is asked in both orders the same number of times, story results are also reported separately by order, and
 each verdict is kept with its reasons so that a person can disagree with it.
 
 Input, per site: the folder of frames the site check wrote (``desktop_00.jpg`` ... at even scroll steps). The model
@@ -160,6 +160,39 @@ def aggregate(calls: list[dict[str, Any]], criteria: tuple[str, ...] = CRITERIA)
     return out
 
 
+def story_orders(calls: list[dict[str, Any]]) -> dict[str, Any]:
+    """Keep both orders visible. A missing reverse or a position preference cannot establish a deck win."""
+    pairs: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for call in calls:
+        a, b = sorted((call["first"], call["second"]))
+        pairs.setdefault((a, b), []).append(call)
+    report = {}
+    for (a, b), records in pairs.items():
+        by_first = {name: [r for r in records if r["first"] == name] for name in (a, b)}
+        complete = (bool(by_first[a]) and sorted(r["rep"] for r in by_first[a]) == sorted(r["rep"] for r in by_first[b])
+                    and all(r.get("verdict") for r in records))
+        rows = {}
+        for key in (*STORY_CRITERIA, "overall"):
+            votes = {a: Counter(), b: Counter()}
+            for r in records:
+                if verdict := r.get("verdict"):
+                    winner = (verdict["overall"] if key == "overall" else verdict["criteria"][key])["winner"]
+                    votes[r["first"]][{"1": r["first"], "2": r["second"], "tie": "tie"}[winner]] += 1
+            result = "incomplete"
+            if complete:
+                result = "no order-stable majority"
+                for name in (a, b):
+                    if all(2 * counts[name] > counts.total() for counts in votes.values()):
+                        result = name
+                if all(votes[first][first] == votes[first].total() for first in votes):
+                    result = "first-position sweep"
+                elif votes[a][b] == votes[a].total() and votes[b][a] == votes[b].total():
+                    result = "second-position sweep"
+            rows[key] = {"by_first": votes, "result": result}
+        report[f"{a} vs {b}"] = rows
+    return report
+
+
 def judge(sites: dict[str, Path], request: str, out: Path, ask: Callable[[list[tuple[str, bytes | str]]], dict[str, Any]],
           repeats: int = 3, size: str = "desktop", kind: str = "site") -> dict[str, Any]:
     """Ask every planned call that has no kept answer for these very frames, and write ``out/judge.json``.
@@ -189,6 +222,8 @@ def judge(sites: dict[str, Path], request: str, out: Path, ask: Callable[[list[t
         done.append(rec)
     res = {"kind": kind, "criteria": list(K["criteria"]), "size": size, "repeats_per_order": repeats, "sites": marks,
            "calls": done, "aggregate": aggregate(done, K["criteria"])}
+    if kind == "story":
+        res["orders"] = story_orders(done)
     (out / "judge.json").write_text(json.dumps(res, indent=1))
     return res
 
@@ -218,6 +253,15 @@ def table(res: dict[str, Any]) -> str:
         for k in (*res.get("criteria", CRITERIA), "overall"):
             votes = ", ".join(f"{name} {n}" for name, n in slot["votes"][k].items())
             rows.append(f"| {pair} | {k.replace('_', ' ')} | {votes} | {slot['result'][k]} |")
+    if orders := res.get("orders"):
+        rows += ["", "| pair | criterion | votes by deck shown first | order result |", "|---|---|---|---|"]
+        for pair, criteria in orders.items():
+            for key, row in criteria.items():
+                by_order = []
+                for first, votes in row["by_first"].items():
+                    counts = ", ".join(f"{name} {n}" for name, n in sorted(votes.items())) or "no verdict"
+                    by_order.append(f"{first} first ({counts})")
+                rows.append(f"| {pair} | {key.replace('_', ' ')} | {' / '.join(by_order)} | {row['result']} |")
     return "\n".join(rows)
 
 
@@ -243,12 +287,16 @@ def main(argv: list[str] | None = None) -> int:
         sites[name] = Path(folder)
     if len(sites) < 2:
         raise SystemExit("give at least two sites")
+    if a.repeats < 1:
+        raise SystemExit("--repeats must be positive")
     calls = plan(list(sites), a.repeats)
     counts = {name: len(frames(folder, a.size, a.kind)) for name, folder in sites.items()}
     share = len(calls) * call_tokens(list(counts.values()))
     if a.plan:
         for name, n in counts.items():
             print(f"{name}: {n} frames")
+        for (first, second), n in sorted(Counter((c["first"], c["second"]) for c in calls).items()):
+            print(f"{first} first, {second} second: {n}")
         print(f"{len(calls)} calls, at most {share:,} tokens")
         return 0
     if not os.environ.get("GEMINI_API_KEY"):

@@ -25,11 +25,12 @@ This skill is the method. Three things beside it hold the details, read when the
 - `starter/`: a small deck with the plumbing right. The slides are the page's own HTML (a section per scene, a part
   per beat, seven layouts); the stage is an engine in which every picture is a function of a state; five themes;
   camera travel inside a world and five cuts between worlds; pieces that make a thing say what it is (labels, lines
-  of text, rounded blocks, glow) and mechanisms for quantities; keys, a link to every beat, an overview, speaker
+  of text, rounded blocks, glow) and mechanisms for quantities, propagation, handoffs and travel; keys, a link to every beat, an overview, speaker
   notes, auto-play, reduced motion, an article where WebGL is missing; a hook for checks. Its example is a six-slide
   talk to replace. Its tests run it in a browser.
 - `examples/drawers/`: a small deck about a software claim, made of labelled things. `examples/film/`: the same
   engine as a short film: captions under the picture, a halftone print, cuts.
+- `examples/behavior/`: two short demonstrations on the same bench. A gateway redirects a waiting request. A marble strikes tiles and a gap stops the fall. Lay the example over a copy of `starter/` to play it.
 - [staging.md](staging.md): how a picture is made here: a world and its scenes, the theme on the stage, the camera,
   travel, the mechanisms, events, the slide's words, a film's light, cuts and props, each with the starter's own code.
 
@@ -126,6 +127,9 @@ For each claim, decide how the slide makes it:
   |---|---|---|
   | about a named thing (a file, a tool, an agent, a step) | the thing, with its name on it | `kit.label`, `kit.block` |
   | about text (a log, code, a prompt, a list) | its real lines: kept, marked, moved, cut | `lines` |
+  | a change that spreads or stops | tip the affected parts in order and leave the rest standing | `cascade` |
+  | a connection or handoff | draw or withdraw an edge between the actual ports | `connections` |
+  | a journey, detour or return | follow the same object through a bend to its destination | `path` |
   | a count | that many things arriving | `field` |
   | a thing made of many | the many gathering into the thing, or the thing coming apart | `field`, morphed |
   | a part of a whole | one marked slab in a stack of them | `stack` |
@@ -133,7 +137,7 @@ For each claim, decide how the slide makes it:
   | a rate, or two rates | things moving at those speeds | `streams` |
   | a few numbers compared | bars that rise | `bars` |
   | a change | the same thing before and after, the camera going from one to the other | travel |
-  | a process | stations along a path, the followed thing moving between them | the world itself |
+  | a process | stations in one world with the followed thing moving between them | `path`, `connections` |
 
   The test of a metaphor: with the words hidden, could a viewer say what happened and guess the claim? A picture
   that only decorates its claim (a glowing network for "AI") fails it, and so does a row of unnamed slabs that
@@ -270,6 +274,7 @@ Where the answer is no, change the beat sheet first and the scene second.
   3.5 s of the second beat), so the viewer has seen the picture before it changes, and end it before the beat ends.
 - **A mechanism is posed, not animated.** Each takes a number (how much of the count is shown, how far the morph has
   gone) and a scene gives it one from the state. It then plays, holds, and goes back, with no code of its own.
+- For a behavior, sketch the before, the moment of change and the consequence. Keep the affected object visible in each. Leave an unaffected neighbor in the frame when the claim is about where propagation stops. Set a beat boundary at the consequence so a viewer who steps through with reduced motion can still read it.
 - **Between scenes of one world the camera travels.** The engine takes the camera from where the last scene left it
   to where this one puts it, eased, in about a second and a half; the scene moves its things from where they were
   with `s.enter`. That continuity is most of what makes a deck feel made: a thing stays itself while the view of it

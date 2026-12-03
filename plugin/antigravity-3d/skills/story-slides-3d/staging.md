@@ -30,6 +30,9 @@ The pieces in `src/mechanisms/`, each built once in the world and posed by a sce
 
 | piece | made with | posed with |
 |---|---|---|
+| `cascade` | `bases` (ordered xyz hinges), `size`, `angle`, `stagger`, `paint` | `fall` |
+| `connections` | `nodes` (names to Object3D ports), `edges` (name pairs), `thickness`, `paint` | `join` |
+| `path` | `points` (xyz waypoints), `thickness`, `paint` | `grow` the track, `carry` a prop, `at` a distance along it |
 | `lines` | `rows` (the strings), `width`, `rowHeight`, `gap`, `paint`, `ink`, `mark` | `grow`, `mark`, `shift`, `drop`; `at` says where a row is |
 | `field` | `count`, `seed`, `shape`, `paint`, `stagger`, `order` | `layout` (once, by name), then `show`, `morph`; `arrived` says how many are there |
 | `frame` | `size`, `thickness`, `paint` | `grow` |
@@ -275,6 +278,46 @@ const found = kit.label(nameOf(WANTED), { height: 1, weight: 700, pad: 0.24, fac
 A mechanism turns a kind of claim into a thing in space. Each is a file in `src/mechanisms/`, is built once in the
 world, and is posed with a number, so it plays, holds and goes back with no code of its own. Each draws in theme
 colours and costs one or two draw calls whatever its count.
+
+### A fall, a handoff and a journey
+
+Build each piece once and add its `mesh` to the set. Pose it from `s.p` or `s.k` in every update.
+The geometry uses the set's metres. Frame the full sweep of the motion with `kit.fit`, including the upright
+and fallen tips and every path bend. On a phone put that sweep above the words.
+
+- `cascade.fall(progress, first = 0, end = bases.length)` tips the hinges in the half-open range toward local +x.
+  The rest stand upright. Rotate the whole mesh for a different direction. `size` is width, height and depth.
+  `angle` is the final tilt in radians (default a right angle). `stagger` is the time between starts in units
+  of one fall. Zero starts all hinges together. The example leaves the tiles beyond a gap standing.
+- `connections.join(progress)` grows each edge from its first port. Pass one fraction for all edges, or one per
+  edge in declaration order to withdraw one while another forms. Give each port an Object3D at the point of contact
+  on its parent. Move the parents first, then call `join` so it samples their current world transforms.
+- `path.at(progress, out?)` samples distance along a polyline in the track's local coordinates. `path.carry(object, progress)`
+  puts any mesh or group there, even under a different parent, keeping its scale and orientation. Offset a child
+  inside a carrier to put a wheel or ball on the rail. `path.grow(progress)` reveals the track independently.
+  Set it to zero when the visible connection already supplies the rail. A single waypoint gives a stationary target.
+
+| Mechanism | Software claim | Physical claim |
+|---|---|---|
+| Cascade | Editing a shared input invalidates its dependents in order. Leave an independent target upright. | A gap interrupts a row of falling tiles. |
+| Connections | A gateway switches its active link from a failed primary to a spare. | When a drawbridge rises, a cable still meets the same attachment on its moving deck. |
+| Path | The waiting request reaches the spare. | A marble follows the bend in a ramp. |
+
+In `examples/behavior/` a request takes the new connection after a failover. The two joins share one draw.
+
+```js
+// from examples/behavior/src/scenes/failover.js
+      links.join([1 - switched, switched]);
+      route.carry(request, s.k(2, 0.2, 2.6));
+```
+
+The same path pose brings a marble down to the first tile. The next beat topples the reachable run.
+
+```js
+// from examples/behavior/src/scenes/marble.js
+      rails.carry(carrier, s.k(1, 0.15, 2.6));
+      tiles.fall(s.k(2, 0.15, 2.7), 0, 4);
+```
 
 ### lines: a page of text or code
 
