@@ -17,7 +17,7 @@ from antigravity3d.plugin_install import bundle_dir
 SKILL = bundle_dir() / "skills" / "story-slides-3d"
 STARTER = SKILL / "starter"
 _BLOCK = re.compile(r"```(\w*)\n(.*?)```", re.S)
-_FROM = re.compile(r"// from ((?:starter|examples/film|examples/drawers)/[\w./-]+)")
+_FROM = re.compile(r"// from ((?:starter|examples/film|examples/drawers|examples/behavior)/[\w./-]+)")
 
 
 def _blocks(doc: str) -> list[tuple[str, list[str]]]:
@@ -78,7 +78,7 @@ def test_the_themes_layouts_mechanisms_and_cuts_the_skill_names_are_the_starters
     named = sorted(set(re.findall(r"`([a-z]+)`", " ".join(line.split("|")[3] for line in skill.splitlines()
                                                           if line.count("|") == 4 and "| show it as |" not in line and "---" not in line
                                                           and line.strip().startswith("| a ")))))
-    assert set(named) <= set(files) and {"lines", "field", "stack", "ruler", "frame", "streams", "bars"} <= set(files), (named, files)
+    assert set(named) <= set(files) and {"lines", "field", "stack", "ruler", "frame", "streams", "bars", "cascade", "connections", "path"} <= set(files), (named, files)
     assert "five themes" in skill and "seven layouts" in skill and "five cuts" in skill
 
 

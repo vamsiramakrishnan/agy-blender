@@ -111,9 +111,24 @@ def test_stories_are_judged_beat_by_beat_on_criteria_of_their_own(tmp_path):
     assert len(asked) == 2 and res["kind"] == "story" and res["criteria"] == list(sc.STORY_CRITERIA)
     slot = res["aggregate"]["plugin vs stock"]
     assert slot["votes"]["makes_its_case"] == {"plugin": 1, "stock": 1} and slot["result"]["words"] == "no majority"
+    assert slot["votes"]["words"] == {"tie": 2} and res["orders"]["plugin vs stock"]["words"]["result"] == "no order-stable majority"
+    assert "first-position sweep" in sc.table(res)
     assert "makes its case" in sc.table(res) and "craft of the 3d" not in sc.table(res)
     assert set(sc.schema(sc.STORY_CRITERIA)["properties"]["criteria"]["required"]) == set(sc.STORY_CRITERIA)
     assert sc.SCHEMA == sc.schema(sc.CRITERIA), "a site's answer is what it was"
+
+
+def test_round_nine_order_effect_is_visible_and_missing_answers_are_inconclusive():
+    saved = Path(sc.HERE) / "results/round9/deck_compare2.json"
+    calls = json.loads(saved.read_text())["calls"]
+    rows = sc.story_orders(calls)["plugin2 vs stock"]
+    assert rows["overall"]["result"] == "first-position sweep"
+    assert rows["overall"]["by_first"] == {"plugin2": {"plugin2": 3}, "stock": {"stock": 3}}
+    assert rows["shows_not_lists"]["result"] == "stock"
+    assert rows["every_beat_a_picture"]["result"] == "plugin2"
+    assert sc.story_orders(calls[1:])["plugin2 vs stock"]["shows_not_lists"]["result"] == "incomplete"
+    failed = [{**c, "verdict": None} if i == 0 else c for i, c in enumerate(calls)]
+    assert sc.story_orders(failed)["plugin2 vs stock"]["overall"]["result"] == "incomplete"
 
 
 def test_a_call_is_sized_from_the_frames_it_shows():

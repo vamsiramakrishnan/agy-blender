@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-story-theme="paper">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where does it go next?</title>
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <header class="strip"><span class="mark">Where does it go next?</span><span class="count" id="count"></span></header>
+  <main class="picture" id="picture">
+    <canvas id="stage" aria-hidden="true"></canvas><p class="loading" id="loading" role="status"></p>
+  </main>
+  <p class="note" id="note" hidden>This browser cannot show the pictures. Read the story below.</p>
+  <article id="story" aria-live="polite">
+    <section data-scene="failover" data-layout="left">
+      <h1>A request changes tracks</h1>
+      <div data-beat><p>A request waits at the gateway. The primary is connected.</p></div>
+      <div data-beat="swap"><p>The primary goes offline. The gateway connects the spare.</p></div>
+      <div data-beat="swap"><p>The waiting request reaches the spare.</p></div>
+    </section>
+    <section data-scene="marble" data-layout="left">
+      <h2>A gap stops the fall</h2>
+      <div data-beat><p>A marble waits above a row of tiles.</p></div>
+      <div data-beat="swap"><p>It rolls down the ramp and strikes the first tile.</p></div>
+      <div data-beat="swap"><p>The fall reaches the gap. The tiles beyond it stay upright.</p></div>
+    </section>
+  </article>
+  <nav class="controls" aria-label="Deck">
+    <button type="button" id="theme">Theme</button><button type="button" id="back">Back</button>
+    <button type="button" id="auto" aria-pressed="false">Auto</button><button type="button" id="next">Next</button>
+  </nav>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
